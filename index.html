@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADE INTEL — Fantasy Football Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN SYSTEM ─────────────────────────────────────────────────── */
+:root {
+  --bg0:       #060810;
+  --bg1:       #0b0f1a;
+  --bg2:       #111827;
+  --bg3:       #1a2236;
+  --border:    #1e3a5f;
+  --border2:   #2a4a6b;
+  --accent:    #00d4ff;
+  --accent2:   #0099cc;
+  --green:     #00ff9d;
+  --green2:    #00cc7a;
+  --red:       #ff4455;
+  --orange:    #ff9933;
+  --yellow:    #ffd700;
+  --purple:    #9b59b6;
+  --text1:     #e8f4f8;
+  --text2:     #8ab4cc;
+  --text3:     #4a6b82;
+  --font-display: 'Exo 2', sans-serif;
+  --font-mono:    'Share Tech Mono', monospace;
+  --font-ui:      'Rajdhani', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg0);
+  color: var(--text1);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.015) 2px, rgba(0,212,255,0.015) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────────────── */
+#header {
+  background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%,100% { box-shadow: 0 0 8px var(--accent); }
+  50%      { box-shadow: 0 0 20px var(--accent), 0 0 40px rgba(0,212,255,0.3); }
+}
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(0,212,255,0.5);
+}
+.logo-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.league-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  background: rgba(0,212,255,0.1);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+
+.sync-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.btn {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 6px 14px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  background: transparent;
+}
+.btn-primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--bg0);
+  box-shadow: 0 0 15px rgba(0,212,255,0.4);
+}
+.btn-green {
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn-green:hover {
+  background: var(--green);
+  color: var(--bg0);
+}
+.btn-red {
+  border-color: var(--red);
+  color: var(--red);
+}
+.btn-sm { font-size: 10px; padding: 4px 10px; }
+
+/* ─── NAV TABS ───────────────────────────────────────────────────────── */
+#nav {
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 24px;
+}
+#nav::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 12px 18px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ─── MAIN CONTENT ───────────────────────────────────────────────────── */
+#main {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ─── SECTION HEADER ─────────────────────────────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--text1);
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+}
+
+/* ─── GRID SYSTEM ────────────────────────────────────────────────────── */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+/* ─── STAT CARD ──────────────────────────────────────────────────────── */
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--accent);
+}
+.stat-card.green::before { background: var(--green); }
+.stat-card.red::before   { background: var(--red); }
+.stat-card.orange::before{ background: var(--orange); }
+.stat-card.yellow::before{ background: var(--yellow); }
+.stat-card.purple::before{ background: var(--purple); }
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.stat-value.green { color: var(--green); }
+.stat-value.red   { color: var(--red); }
+.stat-value.orange{ color: var(--orange); }
+
+/* ─── DATA TABLE ─────────────────────────────────────────────────────── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text3);
+  text-transform: uppercase;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg1);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(30,58,95,0.5);
+  color: var(--text1);
+  font-family: var(--font-ui);
+}
+.data-table tr:hover td { background: rgba(0,212,255,0.03); }
+.data-table .mono { font-family: var(--font-mono); font-size: 11px; }
+
+/* ─── PANEL ──────────────────────────────────────────────────────────── */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.panel-header {
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-body { padding: 16px; }
+
+/* ─── BADGE ──────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+.badge-green  { background: rgba(0,255,157,0.15); color: var(--green);  border: 1px solid rgba(0,255,157,0.3); }
+.badge-red    { background: rgba(255,68,85,0.15);  color: var(--red);   border: 1px solid rgba(255,68,85,0.3); }
+.badge-orange { background: rgba(255,153,51,0.15); color: var(--orange);border: 1px solid rgba(255,153,51,0.3); }
+.badge-yellow { background: rgba(255,215,0,0.15);  color: var(--yellow);border: 1px solid rgba(255,215,0,0.3); }
+.badge-blue   { background: rgba(0,212,255,0.15);  color: var(--accent);border: 1px solid rgba(0,212,255,0.3); }
+.badge-purple { background: rgba(155,89,182,0.15); color: var(--purple);border: 1px solid rgba(155,89,182,0.3); }
+.badge-grey   { background: rgba(74,107,130,0.2);  color: var(--text2); border: 1px solid rgba(74,107,130,0.3); }
+
+/* ─── PROGRESS BAR ───────────────────────────────────────────────────── */
+.progress-bar {
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+/* ─── URGENCY METER ──────────────────────────────────────────────────── */
+.urgency-meter {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.urgency-pip {
+  width: 8px; height: 14px;
+  border-radius: 1px;
+  background: var(--bg3);
+}
+.urgency-pip.filled { background: var(--orange); }
+.urgency-pip.high   { background: var(--red); }
+
+/* ─── TRADE BUILDER SPECIFIC ─────────────────────────────────────────── */
+.trade-side {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+.trade-side.give { border-top: 2px solid var(--red); }
+.trade-side.receive { border-top: 2px solid var(--green); }
+
+.trade-side-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.give .trade-side-label  { color: var(--red); }
+.receive .trade-side-label { color: var(--green); }
+
+.asset-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px 80px 60px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.asset-type-select, .asset-input, .manager-select {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  color: var(--text1);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 6px 8px;
+  outline: none;
+  width: 100%;
+}
+.asset-type-select:focus, .asset-input:focus, .manager-select:focus {
+  border-color: var(--accent);
+}
+.asset-value-display {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  text-align: right;
+}
+
+.trade-total {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+  padding: 12px;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  margin-top: 8px;
+}
+.give-total  { color: var(--red); }
+.recv-total  { color: var(--green); }
+
+.trade-analysis-box {
+  background: var(--bg1);
+  border: 1px solid var(--border2);
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.likelihood-bar {
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.likelihood-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ─── SCAN PROGRESS ──────────────────────────────────────────────────── */
+.scan-progress {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.scan-bar-wrap {
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.scan-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  box-shadow: 0 0 10px rgba(0,212,255,0.5);
+}
+
+/* ─── ALERT BOX ──────────────────────────────────────────────────────── */
+.alert {
+  padding: 12px 16px;
+  border-left: 3px solid;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.alert-info  { border-color: var(--accent);  background: rgba(0,212,255,0.05);  color: var(--text2); }
+.alert-warn  { border-color: var(--orange);  background: rgba(255,153,51,0.05); color: var(--orange); }
+.alert-good  { border-color: var(--green);   background: rgba(0,255,157,0.05);  color: var(--green); }
+.alert-bad   { border-color: var(--red);     background: rgba(255,68,85,0.05);  color: var(--red); }
+
+/* ─── OPPORTUNITY CARD ───────────────────────────────────────────────── */
+.opp-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.opp-card.urgent { border-left-color: var(--red); }
+.opp-card.medium { border-left-color: var(--orange); }
+.opp-card.good   { border-left-color: var(--green); }
+
+.opp-rank {
+  position: absolute;
+  top: 12px; right: 12px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  color: rgba(0,212,255,0.1);
+  line-height: 1;
+}
+.opp-manager {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.opp-reason {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin: 8px 0;
+}
+.opp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+
+/* ─── SETUP SCREEN ───────────────────────────────────────────────────── */
+#setup-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg0);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.setup-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 40px;
+  max-width: 480px;
+  width: 90%;
+  text-align: center;
+}
+.setup-logo {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-shadow: 0 0 30px rgba(0,212,255,0.5);
+  margin-bottom: 8px;
+}
+.setup-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  margin-bottom: 32px;
+}
+.setup-input {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  color: var(--text1);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 12px 16px;
+  width: 100%;
+  outline: none;
+  margin-bottom: 16px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+.setup-input:focus { border-color: var(--accent); }
+.setup-hint {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+/* ─── LOADING OVERLAY ────────────────────────────────────────────────── */
+#loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(6,8,16,0.9);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+#loading-overlay.active { display: flex; }
+.loading-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.loading-spinner {
+  width: 48px; height: 48px;
+  border: 2px solid var(--bg3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── POSITION STRENGTH BARS ─────────────────────────────────────────── */
+.pos-grid {
+  display: grid;
+  grid-template-columns: 40px 1fr 60px;
+  gap: 4px 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.pos-label { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+.pos-bar-wrap { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.pos-bar-fill { height: 100%; border-radius: 3px; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  #main   { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <div class="setup-box">
+    <div class="setup-logo">TRADE INTEL</div>
+    <div class="setup-sub">FANTASY FOOTBALL INTELLIGENCE SYSTEM</div>
+    <input class="setup-input" id="setup-league-id" type="text"
+           placeholder="ENTER SLEEPER LEAGUE ID"
+           value="1312194359709401088">
+    <div class="setup-hint">
+      Find your league ID in Sleeper → League Settings → General<br>
+      or from the URL: sleeper.com/leagues/<strong>YOUR_ID</strong>
+    </div>
+    <button class="btn btn-primary" onclick="initLeague()" style="width:100%;padding:12px;">
+      INITIALIZE SYSTEM
+    </button>
+    <div id="setup-error" style="color:var(--red);font-size:12px;margin-top:12px;display:none;"></div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loading-text">LOADING...</div>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">TRADE INTEL</div>
+      <div class="logo-sub">FANTASY FOOTBALL INTELLIGENCE</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="league-badge" id="league-badge">NO LEAGUE</div>
+    <div class="sync-status" id="sync-status">—</div>
+    <button class="btn btn-primary btn-sm" onclick="refreshAll()">↻ REFRESH</button>
+    <button class="btn btn-sm" style="border-color:var(--text3);color:var(--text3)" onclick="changeLeague()">⚙ LEAGUE</button>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div id="nav">
+  <button class="nav-tab active" onclick="showTab('dashboard')">⚡ DASHBOARD</button>
+  <button class="nav-tab" onclick="showTab('players')">📋 PLAYERS</button>
+  <button class="nav-tab" onclick="showTab('managers')">👥 MANAGERS</button>
+  <button class="nav-tab" onclick="showTab('roster-needs')">🔍 ROSTER NEEDS</button>
+  <button class="nav-tab" onclick="showTab('standings')">📊 STANDINGS</button>
+  <button class="nav-tab" onclick="showTab('waivers')">📥 WAIVERS</button>
+  <button class="nav-tab" onclick="showTab('picks')">📅 PICK INVENTORY</button>
+  <button class="nav-tab" onclick="showTab('cross-league')">🌐 CROSS-LEAGUE</button>
+  <button class="nav-tab" onclick="showTab('trade-log')">📝 TRADE LOG</button>
+  <button class="nav-tab" onclick="showTab('trade-builder')">🔄 TRADE BUILDER</button>
+  <button class="nav-tab" onclick="showTab('analytics')">🎯 ANALYTICS</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+
+  <!-- ── DASHBOARD ─────────────────────────────────────────────────── -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="section-header">
+      <div class="section-title">COMMAND CENTER</div>
+      <div class="section-line"></div>
+      <div id="last-refresh" style="font-family:var(--font-mono);font-size:10px;color:var(--text3);">—</div>
+    </div>
+
+    <!-- Stat row -->
+    <div class="grid-4" style="margin-bottom:20px" id="dash-stats">
+      <div class="stat-card"><div class="stat-label">LEAGUE</div><div class="stat-value" id="d-league-name" style="font-size:16px">—</div></div>
+      <div class="stat-card green"><div class="stat-label">PLAYERS TRACKED</div><div class="stat-value green" id="d-players">—</div></div>
+      <div class="stat-card orange"><div class="stat-label">TRADES LOGGED</div><div class="stat-value orange" id="d-trades">—</div></div>
+      <div class="stat-card yellow"><div class="stat-label">CL TRADES SCANNED</div><div class="stat-value" style="color:var(--yellow)" id="d-cl-trades">—</div></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Trade Opportunities -->
+      <div>
+        <div class="panel-header" style="margin-bottom:12px;background:var(--bg1);border:1px solid var(--border);padding:10px 16px;font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;color:var(--accent);">
+          🎯 TOP TRADE OPPORTUNITIES
+        </div>
+        <div id="opportunities-list">
+          <div class="alert alert-info">Run a refresh to generate trade opportunities.</div>
+        </div>
+      </div>
+
+      <!-- League Scarcity + FC Sync -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">📊 POSITION SCARCITY</div>
+          <div class="panel-body" id="scarcity-display">
+            <div style="color:var(--text3);font-size:12px">Load league to calculate scarcity.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">💰 FANTASYCALC SYNC <span id="fc-sync-badge" class="badge badge-grey">NOT SYNCED</span></div>
+          <div class="panel-body">
+            <div id="fc-sync-info" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);">—</div>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="syncFantasyCalc()">SYNC FC VALUES</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">🌐 CROSS-LEAGUE SCAN</div>
+          <div class="panel-body">
+            <div id="cl-scan-status" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:10px">—</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" onclick="startCrossLeagueScan()">▶ START SCAN</button>
+              <button class="btn btn-sm" style="border-color:var(--text3);color:var(--text3)" onclick="continueCrossLeagueScan()">⏭ CONTINUE</button>
+              <button class="btn btn-red btn-sm" onclick="clearCrossLeagueData()">✕ CLEAR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PLAYERS ────────────────────────────────────────────────────── -->
+  <div id="tab-players" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">PLAYER DATABASE</div>
+      <div class="section-line"></div>
+      <input type="text" id="player-search" placeholder="Search player..."
+             style="background:var(--bg2);border:1px solid var(--border);color:var(--text1);padding:6px 12px;font-family:var(--font-ui);font-size:12px;outline:none;width:200px"
+             oninput="renderPlayers()">
+      <select id="player-pos-filter" onchange="renderPlayers()"
+              style="background:var(--bg2);border:1px solid var(--border);color:var(--text1);padding:6px 10px;font-family:var(--font-ui);font-size:12px;outline:none;margin-left:8px">
+        <option value="">ALL POS</option>
+        <option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>K</option>
+      </select>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        ROSTER — <span id="player-count">0</span> PLAYERS
+        <span style="font-size:10px;color:var(--text3)">FC VALUE · RANK · 30D TREND</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="players-table">
+          <thead><tr>
+            <th>PLAYER</th><th>POS</th><th>TEAM</th><th>AGE</th>
+            <th>FC VALUE</th><th>RANK</th><th>30D</th><th>TIER</th><th>LIQUIDITY</th><th>OWNER</th>
+          </tr></thead>
+          <tbody id="players-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MANAGERS ───────────────────────────────────────────────────── -->
+  <div id="tab-managers" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">MANAGER PROFILES</div>
+      <div class="section-line"></div>
+    </div>
+    <div id="managers-grid" class="grid-3"></div>
+  </div>
+
+  <!-- ── ROSTER NEEDS ───────────────────────────────────────────────── -->
+  <div id="tab-roster-needs" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">ROSTER NEEDS ANALYSIS</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="alert alert-info" style="margin-bottom:16px">
+      💪 Deep · ✅ Solid · ⚠️ Thin · 🚨 Need — scored from FantasyCalc values vs starter slots
+    </div>
+    <div id="roster-needs-grid" class="grid-3"></div>
+  </div>
+
+  <!-- ── STANDINGS ──────────────────────────────────────────────────── -->
+  <div id="tab-standings" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">STANDINGS & POINTS</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">OFFICIAL STANDINGS</div>
+        <table class="data-table" id="standings-table">
+          <thead><tr><th>#</th><th>MANAGER</th><th>RECORD</th><th>PF</th><th>PA</th><th>STREAK</th></tr></thead>
+          <tbody id="standings-tbody"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-header">TRUE STANDINGS (BY POINTS FOR)</div>
+        <table class="data-table" id="true-standings-table">
+          <thead><tr><th>PF RANK</th><th>MANAGER</th><th>PF</th><th>RECORD</th><th>LUCK INDEX</th></tr></thead>
+          <tbody id="true-standings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WAIVERS ────────────────────────────────────────────────────── -->
+  <div id="tab-waivers" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">WAIVER WIRE PATTERNS</div>
+      <div class="section-line"></div>
+    </div>
+    <div id="waivers-grid" class="grid-3"></div>
+  </div>
+
+  <!-- ── PICK INVENTORY ─────────────────────────────────────────────── -->
+  <div id="tab-picks" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">DRAFT PICK INVENTORY</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">CURRENT PICK HOLDINGS — ALL MANAGERS</div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="picks-table">
+          <thead><tr>
+            <th>MANAGER</th><th>TOTAL PICKS</th>
+            <th>2025 R1</th><th>2025 R2</th><th>2025 R3+</th>
+            <th>2026 R1</th><th>2026 R2</th><th>2026 R3+</th>
+            <th>PICK STATUS</th>
+          </tr></thead>
+          <tbody id="picks-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CROSS-LEAGUE ───────────────────────────────────────────────── -->
+  <div id="tab-cross-league" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">CROSS-LEAGUE HISTORY</div>
+      <div class="section-line"></div>
+    </div>
+    <div id="cl-scan-panel" class="scan-progress">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent)" id="cl-status-text">READY</span>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text3)" id="cl-progress-text">—</span>
+      </div>
+      <div class="scan-bar-wrap"><div class="scan-bar-fill" id="cl-progress-bar" style="width:0%"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="startCrossLeagueScan()">▶ START SCAN</button>
+        <button class="btn btn-sm" style="border-color:var(--accent);color:var(--accent)" onclick="continueCrossLeagueScan()">⏭ CONTINUE</button>
+        <button class="btn btn-green btn-sm" onclick="recalcSummaries()">⟳ RECALC SUMMARIES</button>
+        <button class="btn btn-red btn-sm" onclick="clearCrossLeagueData()">✕ CLEAR ALL</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        TRADE HISTORY — <span id="cl-row-count">0</span> TRADES SCANNED
+        <input type="text" id="cl-search" placeholder="Filter manager..."
+               style="background:var(--bg2);border:1px solid var(--border);color:var(--text1);padding:4px 8px;font-family:var(--font-ui);font-size:11px;outline:none"
+               oninput="renderCrossLeague()">
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="cl-table">
+          <thead><tr>
+            <th>MANAGER</th><th>LEAGUE</th><th>SEASON</th><th>WK</th><th>DATE</th>
+            <th>RECEIVED</th><th>GAVE UP</th><th>PICKS RCVD</th>
+            <th>FC VAL RCVD</th><th>FC VAL GAVE</th><th>DIFF</th>
+            <th>TYPE</th><th>PICK SLOTS</th>
+          </tr></thead>
+          <tbody id="cl-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRADE LOG ──────────────────────────────────────────────────── -->
+  <div id="tab-trade-log" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">THIS LEAGUE — TRADE LOG</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">ALL COMPLETED TRADES — AUTO FROM SLEEPER</div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="trade-log-table">
+          <thead><tr>
+            <th>#</th><th>DATE</th><th>MGR A</th><th>MGR B</th>
+            <th>A RECEIVED</th><th>B RECEIVED</th><th>WK</th>
+          </tr></thead>
+          <tbody id="trade-log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRADE BUILDER ──────────────────────────────────────────────── -->
+  <div id="tab-trade-builder" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">TRADE BUILDER</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <!-- GIVE SIDE -->
+      <div class="trade-side give">
+        <div class="trade-side-label">📤 YOU ARE GIVING</div>
+        <div style="margin-bottom:12px">
+          <label style="font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:1px">YOUR MANAGER</label>
+          <select id="tb-give-manager" class="manager-select" onchange="onGiveManagerChange()" style="margin-top:4px">
+            <option value="">— SELECT MANAGER —</option>
+          </select>
+        </div>
+        <div id="tb-give-assets"></div>
+        <div class="trade-total give-total" id="tb-give-total">0</div>
+      </div>
+      <!-- RECEIVE SIDE -->
+      <div class="trade-side receive">
+        <div class="trade-side-label">📥 YOU ARE RECEIVING</div>
+        <div style="margin-bottom:12px">
+          <label style="font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:1px">TARGET MANAGER</label>
+          <select id="tb-recv-manager" class="manager-select" onchange="onRecvManagerChange()" style="margin-top:4px">
+            <option value="">— SELECT MANAGER —</option>
+          </select>
+        </div>
+        <div id="tb-recv-assets"></div>
+        <div class="trade-total recv-total" id="tb-recv-total">0</div>
+      </div>
+    </div>
+
+    <!-- Pick format hint -->
+    <div class="alert alert-info" style="margin-bottom:16px">
+      💡 For draft picks, select type "PICK" and enter format: <strong>2025 Rd1</strong> · <strong>2026 Rd2</strong> etc.
+      Values: Rd1=6000 · Rd2=4000 · Rd3=2500 · Rd4=1500 · Rd5=800
+    </div>
+
+    <!-- Analysis -->
+    <div class="trade-analysis-box">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px" id="tb-analysis-stats">
+        <div><div class="stat-label">FC DIFFERENCE</div><div class="stat-value" id="tb-diff">—</div></div>
+        <div><div class="stat-label">VALUE RETURN</div><div class="stat-value" id="tb-pct">—</div></div>
+        <div><div class="stat-label">YOUR RATING</div><div class="stat-value" id="tb-rating">—</div></div>
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">ACCEPTANCE LIKELIHOOD (THEIR PERSPECTIVE)</span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text1)" id="tb-likelihood-pct">—</span>
+        </div>
+        <div class="likelihood-bar">
+          <div class="likelihood-fill" id="tb-likelihood-bar" style="width:0%;background:var(--green)"></div>
+        </div>
+        <div style="font-family:var(--font-display);font-size:18px;font-weight:700;margin-top:8px" id="tb-likelihood-label">—</div>
+      </div>
+
+      <!-- Target manager profile -->
+      <div id="tb-target-profile" style="display:none">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:12px">TARGET MANAGER BEHAVIORAL PROFILE</div>
+        <div class="grid-3" id="tb-profile-grid"></div>
+        <div class="opp-card" id="tb-trade-angle" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYTICS ──────────────────────────────────────────────────── -->
+  <div id="tab-analytics" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">MANAGER ANALYTICS</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="panel" style="margin-bottom:20px">
+      <div class="panel-header">BEHAVIORAL MATRIX — CROSS-LEAGUE WEIGHTED SCORES</div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="analytics-table">
+          <thead><tr>
+            <th>MANAGER</th><th>ARCHETYPE</th><th>URGENCY</th>
+            <th>WIN-NOW</th><th>DYNASTY</th><th>PICK TRADER</th>
+            <th>PICK PREF</th><th>POS BIAS</th><th>BUY/SELL</th>
+            <th>NEEDS</th><th>SURPLUS</th><th>CL TRADES</th>
+          </tr></thead>
+          <tbody id="analytics-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="panel-header" style="background:var(--bg1);border:1px solid var(--border);padding:10px 16px;margin-bottom:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;color:var(--red)">
+        💡 SMART TRADE TARGETS — BEHAVIOR + ROSTER NEED COMBINED
+      </div>
+      <div id="smart-targets-list"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════════════════════════════
+const SLEEPER_BASE = 'https://api.sleeper.app/v1';
+const FC_BASE      = 'https://api.fantasycalc.com';
+const SEASONS      = ['2025','2024','2023','2022'];
+const STALE_HOURS  = 24;
+const CL_ROW_COLS  = 13; // must match parseTrade row length
+
+const PICK_VALUES  = { 1:6000, 2:4000, 3:2500, 4:1500, 5:800 };
+const PICK_TIER_MULT = { Early:1.25, Mid:1.0, Late:0.75 };
+const STARTER_THRESHOLD = 4000;
+
+// localStorage keys
+const LS = {
+  LEAGUE_ID:      'ti_league_id',
+  LEAGUE_SETTINGS:'ti_league_settings',
+  ROSTERS:        'ti_rosters',
+  MANAGERS:       'ti_managers',
+  PLAYERS:        'ti_players',
+  FC_VALUES:      'ti_fc_values',
+  FC_LAST_SYNC:   'ti_fc_last_sync',
+  TRADE_LOG:      'ti_trade_log',
+  CL_ROWS:        'ti_cl_rows',
+  CL_LAST_TS:     'ti_cl_last_ts',
+  SCAN_QUEUE:     'ti_scan_queue',
+  SCAN_DONE:      'ti_scan_done',
+  SCAN_TOTAL:     'ti_scan_total',
+  SCAN_INPROG:    'ti_scan_inprog',
+  WAIVER_DATA:    'ti_waiver_data',
+  PICK_INVENTORY: 'ti_pick_inventory',
+  LAST_REFRESH:   'ti_last_refresh',
+  DRAFT_CACHE_PFX:'ti_draft_',
+  KNOWN_LG_PFX:   'ti_knownlg_',
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+//  STORAGE HELPERS
+// ═══════════════════════════════════════════════════════════════════════
+function lsGet(key, fallback = null) {
+  try {
+    const v = localStorage.getItem(key);
+    return v !== null ? JSON.parse(v) : fallback;
+  } catch(e) { return fallback; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e) {
+    // Storage full — try to free space by clearing oldest draft caches
+    clearOldDraftCaches();
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch(e2) { console.warn('localStorage full:', e2); return false; }
+  }
+}
+function lsDel(key) { try { localStorage.removeItem(key); } catch(e) {} }
+function lsKeys(prefix) {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(prefix)) keys.push(k);
+  }
+  return keys;
+}
+function clearOldDraftCaches() {
+  const keys = lsKeys(LS.DRAFT_CACHE_PFX);
+  // Remove half the draft caches (oldest by key)
+  keys.slice(0, Math.ceil(keys.length / 2)).forEach(k => lsDel(k));
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  API HELPERS
+// ═══════════════════════════════════════════════════════════════════════
+async function sleeperGet(path) {
+  try {
+    const r = await fetch(SLEEPER_BASE + path);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+async function fcGet(params) {
+  try {
+    const url = `${FC_BASE}/values/current?${new URLSearchParams(params)}`;
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ═══════════════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════════════════
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const tab = document.getElementById(`tab-${name}`);
+  if (tab) tab.classList.add('active');
+  // Find matching nav button by onclick
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.getAttribute('onclick') && t.getAttribute('onclick').includes(`'${name}'`)) {
+      t.classList.add('active');
+    }
+  });
+  // Render when switching
+  if (name === 'players')       renderPlayers();
+  if (name === 'managers')      renderManagers();
+  if (name === 'roster-needs')  renderRosterNeeds();
+  if (name === 'standings')     renderStandings();
+  if (name === 'waivers')       renderWaivers();
+  if (name === 'picks')         renderPickInventory();
+  if (name === 'cross-league')  renderCrossLeague();
+  if (name === 'trade-log')     renderTradeLog();
+  if (name === 'trade-builder') initTradeBuilder();
+  if (name === 'analytics')     renderAnalytics();
+}
+
+function showLoading(msg = 'LOADING...') {
+  document.getElementById('loading-overlay').classList.add('active');
+  document.getElementById('loading-text').textContent = msg;
+}
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('active');
+}
+function setLoadingMsg(msg) {
+  document.getElementById('loading-text').textContent = msg;
+}
+
+function archBadge(arch) {
+  const map = {
+    'Win-Now':        'badge-red',
+    'Dynasty Builder':'badge-green',
+    'Pick Trader':    'badge-purple',
+    'Value Seller':   'badge-blue',
+    'Balanced':       'badge-grey',
+  };
+  return `<span class="badge ${map[arch]||'badge-grey'}">${arch||'—'}</span>`;
+}
+
+function tierBadge(tier) {
+  const map = { 'T1':'badge-red','T2':'badge-orange','T3':'badge-yellow','T4':'badge-green','T5':'badge-grey' };
+  return `<span class="badge ${map[tier]||'badge-grey'}">${tier||'—'}</span>`;
+}
+
+function strengthBadge(s) {
+  if (!s) return '<span class="badge badge-grey">—</span>';
+  if (s.includes('Deep'))  return '<span class="badge badge-blue">💪 DEEP</span>';
+  if (s.includes('Solid')) return '<span class="badge badge-green">✅ SOLID</span>';
+  if (s.includes('Thin'))  return '<span class="badge badge-yellow">⚠️ THIN</span>';
+  if (s.includes('Need'))  return '<span class="badge badge-red">🚨 NEED</span>';
+  return `<span class="badge badge-grey">${s}</span>`;
+}
+
+function urgencyMeter(score) {
+  let html = '<div class="urgency-meter">';
+  for (let i = 1; i <= 10; i++) {
+    const cls = i <= score ? (score >= 8 ? 'high' : 'filled') : '';
+    html += `<div class="urgency-pip ${cls}"></div>`;
+  }
+  html += `</div><span style="font-family:var(--font-mono);font-size:10px;color:${score>=8?'var(--red)':score>=5?'var(--orange)':'var(--text3)'}"> ${score}/10</span>`;
+  return html;
+}
+
+function fmtNum(n) {
+  if (!n && n !== 0) return '—';
+  return Number(n).toLocaleString();
+}
+function fmtTS(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleDateString();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  INITIALIZATION
+// ═══════════════════════════════════════════════════════════════════════
+async function initLeague() {
+  const id = document.getElementById('setup-league-id').value.trim();
+  if (!id) return showSetupError('Please enter a league ID');
+
+  showLoading('CONNECTING TO SLEEPER...');
+  const league = await sleeperGet(`/league/${id}`);
+  if (!league || !league.league_id) {
+    hideLoading();
+    return showSetupError('League not found. Check your league ID.');
+  }
+
+  lsSet(LS.LEAGUE_ID, id);
+  document.getElementById('setup-screen').style.display = 'none';
+  hideLoading();
+  await refreshAll();
+}
+
+function showSetupError(msg) {
+  const el = document.getElementById('setup-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+async function changeLeague() {
+  const id = prompt('Enter new Sleeper League ID:');
+  if (!id) return;
+  lsSet(LS.LEAGUE_ID, id.trim());
+  // Clear league-specific data
+  [LS.LEAGUE_SETTINGS, LS.ROSTERS, LS.MANAGERS, LS.PLAYERS,
+   LS.TRADE_LOG, LS.WAIVER_DATA, LS.PICK_INVENTORY].forEach(k => lsDel(k));
+  await refreshAll();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  FULL REFRESH
+// ═══════════════════════════════════════════════════════════════════════
+async function refreshAll() {
+  const leagueId = lsGet(LS.LEAGUE_ID);
+  if (!leagueId) return;
+
+  showLoading('FETCHING LEAGUE SETTINGS...');
+  await pullLeagueSettings(leagueId);
+
+  setLoadingMsg('LOADING PLAYER DATABASE...');
+  await pullPlayersAndRosters(leagueId);
+
+  setLoadingMsg('SYNCING FANTASYCALC VALUES...');
+  await syncFantasyCalc();
+
+  setLoadingMsg('PULLING TRADE HISTORY...');
+  await pullTradeLog(leagueId);
+
+  setLoadingMsg('ANALYZING WAIVER PATTERNS...');
+  await pullWaiverData(leagueId);
+
+  setLoadingMsg('BUILDING PICK INVENTORY...');
+  await pullPickInventory(leagueId);
+
+  setLoadingMsg('CALCULATING SCORES...');
+  computeAllScores();
+
+  lsSet(LS.LAST_REFRESH, Date.now());
+  updateHeaderStatus();
+  renderDashboard();
+  hideLoading();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  SLEEPER DATA PULLS
+// ═══════════════════════════════════════════════════════════════════════
+async function pullLeagueSettings(leagueId) {
+  const league = await sleeperGet(`/league/${leagueId}`);
+  if (!league) return;
+
+  const pos = league.roster_positions || [];
+  const rec = league.scoring_settings?.rec ?? 0.5;
+  const settings = {
+    id:          leagueId,
+    name:        league.name || 'My League',
+    season:      league.season || '2025',
+    totalRosters:league.total_rosters || 12,
+    scoringType: rec === 1 ? 'Full PPR' : rec === 0.5 ? 'Half PPR' : 'Standard',
+    ppr:         rec,
+    leagueType:  league.settings?.type === 2 ? 'Dynasty' : league.settings?.type === 1 ? 'Keeper' : 'Redraft',
+    isDynasty:   league.settings?.type === 2,
+    positions:   pos,
+    qbSlots:     pos.filter(p => p === 'QB').length,
+    rbSlots:     pos.filter(p => p === 'RB').length,
+    wrSlots:     pos.filter(p => p === 'WR').length,
+    teSlots:     pos.filter(p => p === 'TE').length,
+    flexSlots:   pos.filter(p => p === 'FLEX').length,
+    sfSlots:     pos.filter(p => p === 'SUPER_FLEX' || p === 'OP').length,
+    benchSlots:  pos.filter(p => p === 'BN').length,
+  };
+  lsSet(LS.LEAGUE_SETTINGS, settings);
+
+  document.getElementById('league-badge').textContent = settings.name;
+  document.getElementById('d-league-name').textContent = settings.name;
+}
+
+async function pullPlayersAndRosters(leagueId) {
+  const [rosters, users, allPlayers] = await Promise.all([
+    sleeperGet(`/league/${leagueId}/rosters`),
+    sleeperGet(`/league/${leagueId}/users`),
+    sleeperGet('/players/nfl'),
+  ]);
+  if (!rosters || !users || !allPlayers) return;
+
+  const userMap = {};
+  users.forEach(u => { userMap[u.user_id] = u; });
+
+  const settings = lsGet(LS.LEAGUE_SETTINGS, {});
+
+  const enrichedRosters = rosters.map(r => {
+    const user = userMap[r.owner_id] || {};
+    const s    = r.settings || {};
+    return {
+      rosterId:  r.roster_id,
+      ownerId:   r.owner_id,
+      managerName: user.display_name || user.username || 'Unknown',
+      teamName:  user.metadata?.team_name || (user.display_name || user.username) + "'s Team",
+      username:  user.username || '',
+      userId:    r.owner_id,
+      wins:      s.wins || 0,
+      losses:    s.losses || 0,
+      ties:      s.ties  || 0,
+      pf:        s.fpts  ? parseFloat(s.fpts) + (parseFloat(s.fpts_decimal||0)/100) : 0,
+      pa:        s.fpts_against ? parseFloat(s.fpts_against) + (parseFloat(s.fpts_against_decimal||0)/100) : 0,
+      playerIds: r.players || [],
+      starters:  r.starters || [],
+    };
+  });
+
+  // Build player lookup with roster assignment
+  const rosterPlayerMap = {};
+  enrichedRosters.forEach(r => {
+    r.playerIds.forEach(pid => { rosterPlayerMap[pid] = r.managerName; });
+  });
+
+  const playerList = [];
+  Object.entries(allPlayers).forEach(([pid, p]) => {
+    if (!p.position || !['QB','RB','WR','TE','K','DEF'].includes(p.position)) return;
+    if (!rosterPlayerMap[pid]) return; // only rostered players
+    playerList.push({
+      id:       pid,
+      name:     p.full_name || pid,
+      position: p.position || '?',
+      team:     p.team || 'FA',
+      age:      p.age || 0,
+      owner:    rosterPlayerMap[pid] || '',
+      yearsExp: p.years_exp || 0,
+    });
+  });
+
+  lsSet(LS.ROSTERS,   enrichedRosters);
+  lsSet(LS.MANAGERS,  enrichedRosters.map(r => ({
+    name:    r.managerName,
+    team:    r.teamName,
+    userId:  r.userId,
+    rosterId:r.rosterId,
+    record:  `${r.wins}-${r.losses}${r.ties ? '-'+r.ties : ''}`,
+    wins:    r.wins,
+    losses:  r.losses,
+    pf:      r.pf,
+    pa:      r.pa,
+  })));
+  lsSet(LS.PLAYERS, playerList);
+}
+
+async function pullTradeLog(leagueId) {
+  const [rosters, users, allPlayers] = await Promise.all([
+    sleeperGet(`/league/${leagueId}/rosters`),
+    sleeperGet(`/league/${leagueId}/users`),
+    sleeperGet('/players/nfl'),
+  ]);
+  if (!rosters || !users || !allPlayers) return;
+
+  const userMap = {};
+  users.forEach(u => { userMap[u.user_id] = u; });
+  const rosterOwnerMap = {};
+  rosters.forEach(r => { rosterOwnerMap[r.roster_id] = r.owner_id; });
+
+  const trades = [];
+  for (let week = 1; week <= 18; week++) {
+    const txns = await sleeperGet(`/league/${leagueId}/transactions/${week}`);
+    if (!txns) continue;
+    txns.forEach(t => {
+      if (t.type !== 'trade' || t.status !== 'complete') return;
+      const rids  = t.roster_ids || [];
+      const adds  = t.adds || {};
+      const picks = t.draft_picks || [];
+      const getName = rid => {
+        const uid = rosterOwnerMap[rid];
+        const u   = uid ? userMap[uid] : null;
+        return u ? (u.display_name || u.username || 'Unknown') : 'Unknown';
+      };
+      const m1 = getName(rids[0]), m2 = getName(rids[1]);
+      const got1 = [], got2 = [];
+      Object.keys(adds).forEach(pid => {
+        const pn = allPlayers[pid]?.full_name || pid;
+        if (adds[pid] === rids[0]) got1.push(pn); else got2.push(pn);
+      });
+      picks.forEach(pk => {
+        const s = `'${pk.season} Rd${pk.round}`;
+        if (pk.owner_id === rids[0]) got1.push(s); else got2.push(s);
+      });
+      trades.push({
+        idx: trades.length + 1,
+        date: t.created ? new Date(t.created).toLocaleDateString() : '',
+        mgr1: m1, mgr2: m2,
+        got1: got1.join(', '),
+        got2: got2.join(', '),
+        week,
+      });
+    });
+  }
+  lsSet(LS.TRADE_LOG, trades);
+}
+
+async function pullWaiverData(leagueId) {
+  const [rosters, users, allPlayers] = await Promise.all([
+    sleeperGet(`/league/${leagueId}/rosters`),
+    sleeperGet(`/league/${leagueId}/users`),
+    sleeperGet('/players/nfl'),
+  ]);
+  if (!rosters || !users || !allPlayers) return;
+
+  const userMap = {};
+  users.forEach(u => { userMap[u.user_id] = u; });
+  const rosterOwnerMap = {};
+  rosters.forEach(r => { rosterOwnerMap[r.roster_id] = r.owner_id; });
+
+  // Per-manager waiver stats
+  const patterns = {};
+  const getName = uid => {
+    const u = userMap[uid];
+    return u ? (u.display_name || u.username || 'Unknown') : 'Unknown';
+  };
+
+  for (let week = 1; week <= 18; week++) {
+    const txns = await sleeperGet(`/league/${leagueId}/transactions/${week}`);
+    if (!txns) continue;
+    txns.forEach(t => {
+      if (!['waiver','free_agent'].includes(t.type)) return;
+      if (t.status !== 'complete') return;
+      const adds  = t.adds  || {};
+      const drops = t.drops || {};
+      const uid   = Object.values(rosterOwnerMap).find(id => {
+        const rids = Object.values(adds).concat(Object.values(drops));
+        return rids.some(rid => rosterOwnerMap[rid] === id);
+      }) || (t.roster_ids?.[0] ? rosterOwnerMap[t.roster_ids[0]] : null);
+
+      if (!uid) return;
+      const mgr = getName(uid);
+      if (!patterns[mgr]) patterns[mgr] = {
+        totalAdds: 0, totalDrops: 0,
+        addsByPos: {QB:0,RB:0,WR:0,TE:0,K:0,DEF:0},
+        dropsByPos:{QB:0,RB:0,WR:0,TE:0,K:0,DEF:0},
+        despAdds: 0, // adds after injuries (hard to detect, use volume as proxy)
+        waiverPriority: t.settings?.waiver_bid || 0,
+      };
+      const p = patterns[mgr];
+      Object.keys(adds).forEach(pid => {
+        const player = allPlayers[pid];
+        if (!player) return;
+        p.totalAdds++;
+        const pos = player.position || '?';
+        if (p.addsByPos[pos] !== undefined) p.addsByPos[pos]++;
+      });
+      Object.keys(drops).forEach(pid => {
+        const player = allPlayers[pid];
+        if (!player) return;
+        p.totalDrops++;
+        const pos = player.position || '?';
+        if (p.dropsByPos[pos] !== undefined) p.dropsByPos[pos]++;
+      });
+    });
+  }
+
+  // Compute top add/drop positions and behavioral pattern
+  Object.keys(patterns).forEach(mgr => {
+    const p = patterns[mgr];
+    const topAdd  = Object.entries(p.addsByPos).sort((a,b)=>b[1]-a[1])[0];
+    const topDrop = Object.entries(p.dropsByPos).sort((a,b)=>b[1]-a[1])[0];
+    p.topAddPos   = topAdd?.[0] || '—';
+    p.topDropPos  = topDrop?.[0] || '—';
+    p.addPattern  = p.totalAdds === 0 ? 'Inactive' :
+                    p.totalAdds >= 10 ? 'Active Streamer' :
+                    p.totalAdds >= 5  ? 'Moderate' : 'Conservative';
+  });
+
+  lsSet(LS.WAIVER_DATA, patterns);
+}
+
+async function pullPickInventory(leagueId) {
+  const settings = lsGet(LS.LEAGUE_SETTINGS, {});
+  const season   = settings.season || '2025';
+  const nextSeason = String(parseInt(season) + 1);
+
+  // Get traded picks from Sleeper
+  const tradedPicks = await sleeperGet(`/league/${leagueId}/traded_picks`);
+  const rosters     = await sleeperGet(`/league/${leagueId}/rosters`);
+  const users       = await sleeperGet(`/league/${leagueId}/users`);
+  if (!rosters || !users) return;
+
+  const userMap = {};
+  users.forEach(u => { userMap[u.user_id] = u; });
+  const rosterUserMap = {};
+  rosters.forEach(r => { rosterUserMap[r.roster_id] = r.owner_id; });
+  const getName = uid => {
+    const u = userMap[uid];
+    return u ? (u.display_name || u.username || 'Unknown') : 'Unknown';
+  };
+
+  // Start with each manager owning their own picks
+  const inventory = {};
+  rosters.forEach(r => {
+    const mgr = getName(r.owner_id);
+    inventory[mgr] = { picks: [] };
+    // Add their own picks for current and next season
+    for (const s of [season, nextSeason]) {
+      for (let round = 1; round <= 5; round++) {
+        inventory[mgr].picks.push({
+          season: s, round, originalOwner: mgr, currentOwner: mgr
+        });
+      }
+    }
+  });
+
+  // Apply traded picks
+  if (tradedPicks) {
+    tradedPicks.forEach(pk => {
+      if (!pk.season || !pk.round) return;
+      const origMgr  = getName(rosterUserMap[pk.roster_id]);
+      const ownMgr   = getName(rosterUserMap[pk.owner_id]);
+      const prevMgr  = getName(rosterUserMap[pk.previous_owner_id]);
+
+      // Remove from previous owner
+      if (inventory[prevMgr]) {
+        inventory[prevMgr].picks = inventory[prevMgr].picks.filter(p =>
+          !(p.season === pk.season && p.round === pk.round && p.originalOwner === origMgr)
+        );
+      }
+      // Add to current owner
+      if (inventory[ownMgr]) {
+        inventory[ownMgr].picks.push({
+          season: pk.season, round: pk.round,
+          originalOwner: origMgr, currentOwner: ownMgr
+        });
+      }
+    });
+  }
+
+  // Summarize
+  const summary = {};
+  Object.keys(inventory).forEach(mgr => {
+    const picks = inventory[mgr].picks;
+    summary[mgr] = {
+      total: picks.length,
+      bySeason: {},
+    };
+    picks.forEach(pk => {
+      const key = `${pk.season}_R${pk.round}`;
+      if (!summary[mgr].bySeason[key]) summary[mgr].bySeason[key] = 0;
+      summary[mgr].bySeason[key]++;
+    });
+  });
+
+  lsSet(LS.PICK_INVENTORY, summary);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  FANTASYCALC SYNC
+// ═══════════════════════════════════════════════════════════════════════
+async function syncFantasyCalc() {
+  const settings = lsGet(LS.LEAGUE_SETTINGS, {});
+  const params   = {
+    isDynasty: settings.isDynasty || false,
+    numQbs:    settings.sfSlots > 0 ? 2 : 1,
+    numTeams:  settings.totalRosters || 12,
+    ppr:       settings.ppr ?? 0.5,
+  };
+
+  const data = await fcGet(params);
+  if (!data) return;
+
+  const fcMap = {};
+  data.forEach(item => {
+    const p = item.player;
+    if (p.sleeperId) fcMap[p.sleeperId] = {
+      value:        item.value || 0,
+      overallRank:  item.overallRank || 999,
+      positionRank: item.positionRank || 999,
+      trend30Day:   item.trend30Day || 0,
+      redraftValue: item.redraftValue || 0,
+      name:         p.name || '',
+    };
+  });
+
+  lsSet(LS.FC_VALUES,    fcMap);
+  lsSet(LS.FC_LAST_SYNC, Date.now());
+
+  // Update player list with FC values
+  const players = lsGet(LS.PLAYERS, []);
+  players.forEach(p => {
+    const fc = fcMap[p.id];
+    if (fc) {
+      p.fcValue    = fc.value;
+      p.fcRank     = fc.overallRank;
+      p.fcPosRank  = fc.positionRank;
+      p.fcTrend    = fc.trend30Day;
+      p.tier       = fc.positionRank <= 3  ? 'T1' :
+                     fc.positionRank <= 8  ? 'T2' :
+                     fc.positionRank <= 16 ? 'T3' :
+                     fc.positionRank <= 24 ? 'T4' : 'T5';
+      p.liquidity  = fc.value > 7000 ? '🔥 High' : fc.value > 4000 ? '✅ Med' : '⚠️ Low';
+    }
+  });
+  lsSet(LS.PLAYERS, players);
+
+  const matched = players.filter(p => p.fcValue).length;
+  document.getElementById('fc-sync-badge').className = 'badge badge-green';
+  document.getElementById('fc-sync-badge').textContent = 'SYNCED';
+  document.getElementById('fc-sync-info').textContent =
+    `${matched} players matched · Synced ${new Date().toLocaleTimeString()}`;
+}
+
+function getFCValue(playerId, playerName) {
+  const fcMap  = lsGet(LS.FC_VALUES, {});
+  if (fcMap[playerId]) return fcMap[playerId].value || 0;
+  // Fuzzy name match
+  const name   = (playerName || '').toLowerCase();
+  const entry  = Object.entries(fcMap).find(([id, fc]) =>
+    fc.name && fc.name.toLowerCase() === name);
+  return entry ? entry[1].value || 0 : 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  SCORES COMPUTATION
+// ═══════════════════════════════════════════════════════════════════════
+function computeAllScores() {
+  const managers    = lsGet(LS.MANAGERS,   []);
+  const rosters     = lsGet(LS.ROSTERS,    []);
+  const players     = lsGet(LS.PLAYERS,    []);
+  const settings    = lsGet(LS.LEAGUE_SETTINGS, {});
+  const waivers     = lsGet(LS.WAIVER_DATA, {});
+  const pickInv     = lsGet(LS.PICK_INVENTORY, {});
+  const clRows      = lsGet(LS.CL_ROWS, []);
+
+  // Build player lookup
+  const playerMap = {};
+  players.forEach(p => { playerMap[p.id] = p; });
+
+  // PF ranks
+  const sorted = [...managers].sort((a,b) => (b.pf||0) - (a.pf||0));
+  const pfRankMap = {};
+  sorted.forEach((m,i) => { pfRankMap[m.name] = i + 1; });
+
+  const total = managers.length || 12;
+
+  // Cross-league summaries per manager
+  const clSummary = {};
+  clRows.forEach(row => {
+    const mgr = row[0];
+    if (!mgr) return;
+    if (!clSummary[mgr]) clSummary[mgr] = {
+      trades:0, earlyPicks:0, midPicks:0, latePicks:0, picks:0,
+      youth:0, vets:0, qb:0, rb:0, wr:0, te:0,
+      valRcvd:0, valGave:0,
+    };
+    const s = clSummary[mgr];
+    s.trades++;
+    s.picks    += (parseInt(row[7]) || 0);
+    s.valRcvd  += (parseInt(row[8]) || 0);
+    s.valGave  += (parseInt(row[9]) || 0);
+    const type = (row[11] || '').toString();
+    if (type === 'Buying Youth')  s.youth++;
+    if (type === 'Selling Vet')   s.vets++;
+    const slotStr = (row[12] || '').toString();
+    const em = slotStr.match(/(\d+)\s*Early/); if (em) s.earlyPicks += parseInt(em[1]);
+    const mm = slotStr.match(/(\d+)\s*Mid/);   if (mm) s.midPicks   += parseInt(mm[1]);
+    const lm = slotStr.match(/(\d+)\s*Late/);  if (lm) s.latePicks  += parseInt(lm[1]);
+    const rcvd = (row[5] || '').toString();
+    if (/QB/i.test(rcvd)) s.qb++;
+    if (/RB/i.test(rcvd)) s.rb++;
+    if (/WR/i.test(rcvd)) s.wr++;
+    if (/TE/i.test(rcvd)) s.te++;
+  });
+
+  // Compute scores per manager
+  const profiles = managers.map(mgr => {
+    const roster  = rosters.find(r => r.managerName === mgr.name);
+    const rPlayers= roster ? roster.playerIds.map(id => playerMap[id]).filter(Boolean) : [];
+    const waiver  = waivers[mgr.name] || {};
+    const picks   = pickInv[mgr.name] || { total: 0, bySeason: {} };
+    const cl      = clSummary[mgr.name] || {};
+    const tc      = Math.max(cl.trades || 0, 1);
+
+    // Roster construction
+    const byPos = { QB:[], RB:[], WR:[], TE:[] };
+    rPlayers.forEach(p => {
+      if (byPos[p.position]) byPos[p.position].push(p.fcValue || 0);
+    });
+    Object.keys(byPos).forEach(pos => byPos[pos].sort((a,b) => b-a));
+
+    const slots = {
+      QB: Math.max(settings.qbSlots || 1, 1),
+      RB: (settings.rbSlots || 2) + (settings.flexSlots || 0) * 0.4,
+      WR: (settings.wrSlots || 2) + (settings.flexSlots || 0) * 0.4,
+      TE: settings.teSlots || 1,
+    };
+
+    const strength = {};
+    Object.keys(byPos).forEach(pos => {
+      const starters = byPos[pos].filter(v => v >= STARTER_THRESHOLD).length;
+      const needed   = slots[pos];
+      strength[pos] = starters >= needed + 1 ? '💪 Deep' :
+                      starters >= needed     ? '✅ Solid' :
+                      starters >= needed - 1 ? '⚠️ Thin' : '🚨 Need';
+    });
+
+    const needs    = Object.entries(strength).filter(([,v])=>v.includes('Need')||v.includes('Thin')).map(([k])=>k);
+    const surplus  = Object.entries(strength).filter(([,v])=>v.includes('Deep')).map(([k])=>k);
+
+    // Age analysis
+    const ages    = rPlayers.filter(p=>p.age>0).map(p=>p.age);
+    const avgAge  = ages.length ? ages.reduce((s,a)=>s+a,0)/ages.length : 0;
+
+    // Roster construction score (0-100)
+    const starterVal   = ['QB','RB','WR','TE'].reduce((s,pos) => s + (byPos[pos][0]||0), 0);
+    const depthVal     = ['QB','RB','WR','TE'].reduce((s,pos) => s + byPos[pos].slice(1,3).reduce((a,v)=>a+v,0), 0);
+    const maxStarter   = 35000; // rough max
+    const rosterScore  = Math.min(100, Math.round((starterVal / maxStarter) * 70 + (depthVal / 20000) * 30));
+
+    // Pick inventory score
+    const season       = settings.season || '2025';
+    const nextSzn      = String(parseInt(season)+1);
+    const r1Count      = (picks.bySeason[`${season}_R1`]||0) + (picks.bySeason[`${nextSzn}_R1`]||0);
+    const totalPicks   = picks.total || 0;
+    const pickScore    = Math.min(10, r1Count * 2 + Math.floor(totalPicks / 3));
+
+    // Behavioral scores from cross-league
+    const dynastyScore = Math.min(10, Math.round((cl.youth||0)/tc*5 + (cl.picks||0)/tc*2));
+    const winNowScore  = Math.min(10, Math.round((cl.vets||0)/tc*4));
+    const pickTrader   = Math.min(10, Math.round((cl.picks||0)/tc*3));
+
+    // Pick preference
+    const totalRes = (cl.earlyPicks||0) + (cl.midPicks||0) + (cl.latePicks||0);
+    let pickPref = '—';
+    if (totalRes > 0) {
+      const ep = cl.earlyPicks/totalRes;
+      const lp = cl.latePicks/totalRes;
+      pickPref = ep >= 0.5 ? '🟢 Early' : lp >= 0.5 ? '🔴 Late' : '🟡 Mid';
+    }
+
+    // Top position from cross-league
+    const posMoves = {QB:cl.qb||0,RB:cl.rb||0,WR:cl.wr||0,TE:cl.te||0};
+    const topPos   = Object.entries(posMoves).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+
+    // Archetype
+    const archetype = pickTrader >= 7 ? 'Pick Trader' :
+                      dynastyScore >= 7 ? 'Dynasty Builder' :
+                      winNowScore >= 7  ? 'Win-Now' :
+                      (cl.valRcvd > cl.valGave * 1.15) ? 'Value Seller' : 'Balanced';
+
+    // Win-Now Index
+    const winNowIdx = avgAge > 28 ? '🔥 Win-Now' : avgAge > 26 ? '⚖️ Balanced' : '🌱 Dynasty';
+
+    // Luck index (PF rank vs record rank)
+    const pfRank     = pfRankMap[mgr.name] || total;
+    const recordRank = [...managers].sort((a,b) => (b.wins*2+b.ties)-(a.wins*2+a.ties)).findIndex(m=>m.name===mgr.name) + 1;
+    const luckScore  = recordRank - pfRank; // positive = lucky, negative = unlucky
+
+    // Trade Urgency Score (1-10)
+    const totalGames  = (mgr.wins||0) + (mgr.losses||0);
+    const winPct      = totalGames > 0 ? mgr.wins/totalGames : 0.5;
+    const urgencyComp = [
+      (1 - winPct) * 3,          // losing = more urgent
+      (pfRank / total) * 2,      // high PF rank = less urgent (good team)
+      (avgAge > 28 ? 2 : avgAge > 26 ? 1 : 0), // older roster = more urgent
+      (totalPicks < 4 ? 2 : totalPicks < 6 ? 1 : 0), // fewer picks = more urgent
+      (waiver.totalAdds > 8 ? 1 : 0), // active on waivers = reactive/desperate
+    ];
+    const urgencyScore = Math.min(10, Math.max(1, Math.round(urgencyComp.reduce((a,b)=>a+b,0))));
+
+    // Trade angle
+    const tradeAngle = needs.length && surplus.length
+      ? `Offer ${surplus[0]} depth · Ask for their ${needs[0]} surplus`
+      : needs.length
+      ? `They need ${needs.join('/')} — offer depth there`
+      : surplus.length
+      ? `They have ${surplus.join('/')} surplus — target it`
+      : 'Fair value trade — identify specific need';
+
+    return {
+      ...mgr,
+      pfRank,
+      luckScore,
+      strength,
+      needs,
+      surplus,
+      avgAge: Math.round(avgAge * 10) / 10,
+      rosterScore,
+      pickScore,
+      totalPicks,
+      r1Count,
+      dynastyScore,
+      winNowScore,
+      pickTrader,
+      pickPref,
+      topPos,
+      archetype,
+      winNowIdx,
+      urgencyScore,
+      tradeAngle,
+      clTrades: cl.trades || 0,
+      buySellRatio: cl.valGave > 0 ? Math.round(cl.valRcvd/cl.valGave*100)/100 : 0,
+      waiverAdds:   waiver.totalAdds || 0,
+      topAddPos:    waiver.topAddPos || '—',
+      addPattern:   waiver.addPattern || '—',
+    };
+  });
+
+  // Save computed profiles
+  lsSet('ti_profiles', profiles);
+  return profiles;
+}
+
+function getProfiles() {
+  return lsGet('ti_profiles', []);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  DASHBOARD RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const profiles = getProfiles();
+  const trades   = lsGet(LS.TRADE_LOG, []);
+  const players  = lsGet(LS.PLAYERS, []);
+  const clRows   = lsGet(LS.CL_ROWS, []);
+
+  document.getElementById('d-players').textContent  = players.length || '—';
+  document.getElementById('d-trades').textContent   = trades.length  || '—';
+  document.getElementById('d-cl-trades').textContent= clRows.length  || '—';
+
+  renderScarcity();
+  renderOpportunities(profiles);
+  updateScanStatus();
+  updateHeaderStatus();
+}
+
+function renderScarcity() {
+  const settings = lsGet(LS.LEAGUE_SETTINGS, {});
+  const teams    = settings.totalRosters || 12;
+  const pool     = { QB:64, RB:80, WR:90, TE:40 };
+  const slots    = {
+    QB: (settings.qbSlots||1) + (settings.sfSlots||0)*0.5,
+    RB: (settings.rbSlots||2) + (settings.flexSlots||0)*0.4,
+    WR: (settings.wrSlots||2) + (settings.flexSlots||0)*0.4,
+    TE: (settings.teSlots||1),
+  };
+
+  let html = '';
+  ['QB','RB','WR','TE'].forEach(pos => {
+    const total    = Math.round(slots[pos] * teams);
+    const scarcity = Math.min(100, Math.round(total / pool[pos] * 100));
+    const color    = scarcity > 70 ? 'var(--red)' : scarcity > 45 ? 'var(--orange)' : 'var(--green)';
+    html += `
+      <div class="pos-grid" style="margin-bottom:10px">
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text1)">${pos}</span>
+        <div>
+          <div class="pos-bar-wrap">
+            <div class="pos-bar-fill" style="width:${scarcity}%;background:${color}"></div>
+          </div>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:11px;color:${color};text-align:right">${scarcity}%</span>
+      </div>`;
+  });
+  document.getElementById('scarcity-display').innerHTML = html;
+}
+
+function renderOpportunities(profiles) {
+  if (!profiles || !profiles.length) return;
+
+  // Score each manager as a trade opportunity
+  const opps = profiles.map(p => {
+    let score = 0;
+    score += p.urgencyScore * 1.5;
+    score += p.needs.length * 2;
+    score += p.clTrades > 3 ? 3 : p.clTrades;
+    score += p.pickScore > 5 ? 2 : 0;
+
+    const reasons = [];
+    if (p.needs.length)              reasons.push(`Needs: ${p.needs.join('/')}`);
+    if (p.urgencyScore >= 7)         reasons.push(`Urgency ${p.urgencyScore}/10`);
+    if (p.surplus.length)            reasons.push(`Surplus: ${p.surplus.join('/')}`);
+    if (p.archetype !== 'Balanced')  reasons.push(p.archetype);
+    if (p.pickPref !== '—')          reasons.push(`Picks: ${p.pickPref}`);
+    if (p.r1Count >= 2)              reasons.push(`Pick-rich (${p.r1Count}x R1)`);
+
+    return { ...p, oppScore: score, reasons };
+  }).sort((a,b) => b.oppScore - a.oppScore).slice(0, 3);
+
+  const urgencyClass = s => s >= 8 ? 'urgent' : s >= 5 ? 'medium' : 'good';
+
+  let html = '';
+  opps.forEach((o, i) => {
+    html += `
+      <div class="opp-card ${urgencyClass(o.urgencyScore)}">
+        <div class="opp-rank">${i+1}</div>
+        <div class="opp-manager">${o.name}</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">${o.record} · PF Rank #${o.pfRank} · ${o.archetype}</div>
+        <div class="opp-reason">${o.tradeAngle}</div>
+        <div class="opp-tags">
+          ${o.reasons.map(r => `<span class="badge badge-blue">${r}</span>`).join('')}
+        </div>
+        <div style="margin-top:10px">${urgencyMeter(o.urgencyScore)}</div>
+      </div>`;
+  });
+  document.getElementById('opportunities-list').innerHTML = html || '<div class="alert alert-info">Not enough data yet — run cross-league scan for better targeting.</div>';
+}
+
+function updateHeaderStatus() {
+  const last = lsGet(LS.LAST_REFRESH);
+  const el   = document.getElementById('last-refresh');
+  if (last) el.textContent = `LAST SYNC: ${new Date(last).toLocaleString()}`;
+  document.getElementById('sync-status').textContent = last
+    ? new Date(last).toLocaleTimeString()
+    : 'NOT SYNCED';
+}
+
+function updateScanStatus() {
+  const inProg  = lsGet(LS.SCAN_INPROG, false);
+  const done    = lsGet(LS.SCAN_DONE, 0);
+  const total   = lsGet(LS.SCAN_TOTAL, 0);
+  const clRows  = lsGet(LS.CL_ROWS, []);
+  const pct     = total > 0 ? Math.round(done/total*100) : 0;
+
+  const statusText  = document.getElementById('cl-status-text');
+  const progressText= document.getElementById('cl-progress-text');
+  const bar         = document.getElementById('cl-progress-bar');
+  const dashStatus  = document.getElementById('cl-scan-status');
+
+  if (statusText)   statusText.textContent  = inProg ? `SCANNING...` : done >= total && total > 0 ? 'COMPLETE' : 'READY';
+  if (progressText) progressText.textContent = total > 0 ? `${done}/${total} MANAGERS · ${clRows.length} TRADES` : `${clRows.length} TRADES LOADED`;
+  if (bar)          bar.style.width         = pct + '%';
+  if (dashStatus)   dashStatus.textContent  = total > 0
+    ? `${done}/${total} managers scanned · ${clRows.length} trades`
+    : `${clRows.length} trades in history`;
+
+  document.getElementById('cl-row-count').textContent = clRows.length;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  PLAYERS RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderPlayers() {
+  const players = lsGet(LS.PLAYERS, []);
+  const search  = document.getElementById('player-search')?.value.toLowerCase() || '';
+  const posFilter = document.getElementById('player-pos-filter')?.value || '';
+
+  const filtered = players.filter(p => {
+    if (posFilter && p.position !== posFilter) return false;
+    if (search && !p.name.toLowerCase().includes(search)) return false;
+    return true;
+  }).sort((a,b) => (b.fcValue||0) - (a.fcValue||0));
+
+  document.getElementById('player-count').textContent = filtered.length;
+
+  const tbody = document.getElementById('players-tbody');
+  tbody.innerHTML = filtered.slice(0, 200).map(p => {
+    const trend = p.fcTrend || 0;
+    const trendColor = trend > 0 ? 'var(--green)' : trend < 0 ? 'var(--red)' : 'var(--text3)';
+    return `<tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td><span class="badge badge-blue">${p.position}</span></td>
+      <td class="mono">${p.team}</td>
+      <td class="mono">${p.age || '—'}</td>
+      <td style="font-family:var(--font-mono);color:var(--green);font-weight:700">${fmtNum(p.fcValue)}</td>
+      <td class="mono">${p.fcRank || '—'}</td>
+      <td style="font-family:var(--font-mono);color:${trendColor}">${trend > 0 ? '+' : ''}${trend || '—'}</td>
+      <td>${tierBadge(p.tier)}</td>
+      <td>${p.liquidity || '—'}</td>
+      <td style="color:var(--text3)">${p.owner || '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  MANAGERS RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderManagers() {
+  const profiles = getProfiles();
+  const el = document.getElementById('managers-grid');
+  if (!profiles.length) {
+    el.innerHTML = '<div class="alert alert-info">Load league data first.</div>';
+    return;
+  }
+
+  el.innerHTML = profiles.map(p => `
+    <div class="panel">
+      <div class="panel-header" style="justify-content:space-between">
+        <span>${p.name}</span>
+        ${archBadge(p.archetype)}
+      </div>
+      <div class="panel-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div><div class="stat-label">RECORD</div><div style="font-weight:700">${p.record}</div></div>
+          <div><div class="stat-label">PF RANK</div><div style="font-weight:700;color:var(--accent)">#${p.pfRank}</div></div>
+          <div><div class="stat-label">AVG AGE</div><div style="font-weight:700">${p.avgAge || '—'}</div></div>
+          <div><div class="stat-label">WIN-NOW IDX</div><div style="font-size:11px">${p.winNowIdx}</div></div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div class="stat-label" style="margin-bottom:4px">TRADE URGENCY</div>
+          ${urgencyMeter(p.urgencyScore)}
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div class="stat-label" style="margin-bottom:6px">ROSTER NEEDS</div>
+          ${['QB','RB','WR','TE'].map(pos => `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">${pos}</span>
+              ${strengthBadge(p.strength?.[pos])}
+            </div>`).join('')}
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+          ${p.needs.length ? `<span class="badge badge-red">NEEDS: ${p.needs.join('/')}</span>` : ''}
+          ${p.surplus.length ? `<span class="badge badge-green">SURPLUS: ${p.surplus.join('/')}</span>` : ''}
+          ${p.pickPref !== '—' ? `<span class="badge badge-purple">PICKS: ${p.pickPref}</span>` : ''}
+        </div>
+
+        <div style="background:var(--bg1);border:1px solid var(--border);padding:10px;font-size:11px;color:var(--text2);line-height:1.5">
+          ${p.tradeAngle}
+        </div>
+
+        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <div style="text-align:center"><div class="stat-label">DYNASTY</div><div style="font-family:var(--font-mono);color:var(--green)">${p.dynastyScore}/10</div></div>
+          <div style="text-align:center"><div class="stat-label">WIN-NOW</div><div style="font-family:var(--font-mono);color:var(--red)">${p.winNowScore}/10</div></div>
+          <div style="text-align:center"><div class="stat-label">PICK TRAD</div><div style="font-family:var(--font-mono);color:var(--purple)">${p.pickTrader}/10</div></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  ROSTER NEEDS RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderRosterNeeds() {
+  const profiles = getProfiles();
+  const players  = lsGet(LS.PLAYERS, []);
+  const el       = document.getElementById('roster-needs-grid');
+  if (!profiles.length) { el.innerHTML = '<div class="alert alert-info">Load data first.</div>'; return; }
+
+  // Group players by owner
+  const byOwner = {};
+  players.forEach(p => {
+    if (!byOwner[p.owner]) byOwner[p.owner] = [];
+    byOwner[p.owner].push(p);
+  });
+
+  el.innerHTML = profiles.map(p => {
+    const rPlayers = byOwner[p.name] || [];
+    const byPos    = { QB:[], RB:[], WR:[], TE:[] };
+    rPlayers.forEach(pl => {
+      if (byPos[pl.position]) byPos[pl.position].push(pl);
+    });
+    Object.keys(byPos).forEach(pos => byPos[pos].sort((a,b)=>(b.fcValue||0)-(a.fcValue||0)));
+
+    const top3 = pos => byPos[pos].slice(0,3).map(pl=>pl.name.split(' ').slice(-1)[0]).join(', ') || '—';
+    const totalVal = pos => byPos[pos].reduce((s,pl)=>s+(pl.fcValue||0),0);
+
+    return `
+      <div class="panel">
+        <div class="panel-header" style="justify-content:space-between">
+          <span>${p.name}</span>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent)">${p.record}</span>
+        </div>
+        <div class="panel-body">
+          ${['QB','RB','WR','TE'].map(pos => `
+            <div style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <span style="font-family:var(--font-mono);font-size:12px;font-weight:700">${pos}</span>
+                ${strengthBadge(p.strength?.[pos])}
+              </div>
+              <div style="font-size:11px;color:var(--text2);margin-bottom:2px">${top3(pos)}</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">Total FC: ${fmtNum(Math.round(totalVal(pos)))}</div>
+            </div>`).join('')}
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <div style="font-size:11px;color:var(--text2)">${p.tradeAngle}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  STANDINGS RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderStandings() {
+  const profiles = getProfiles();
+  if (!profiles.length) return;
+
+  const byRecord = [...profiles].sort((a,b) => {
+    const wa = a.wins*2 + (a.ties||0), wb = b.wins*2 + (b.ties||0);
+    if (wa !== wb) return wb - wa;
+    return (b.pf||0) - (a.pf||0);
+  });
+
+  const byPF = [...profiles].sort((a,b) => (b.pf||0) - (a.pf||0));
+
+  const tbody1 = document.getElementById('standings-tbody');
+  tbody1.innerHTML = byRecord.map((p,i) => `
+    <tr>
+      <td class="mono" style="color:var(--accent)">${i+1}</td>
+      <td style="font-weight:600">${p.name}</td>
+      <td class="mono">${p.record}</td>
+      <td class="mono" style="color:var(--green)">${p.pf?.toFixed(1) || '—'}</td>
+      <td class="mono" style="color:var(--red)">${p.pa?.toFixed(1) || '—'}</td>
+      <td>${p.luckScore > 2 ? '<span class="badge badge-yellow">LUCKY</span>' : p.luckScore < -2 ? '<span class="badge badge-red">UNLUCKY</span>' : '<span class="badge badge-grey">NEUTRAL</span>'}</td>
+    </tr>`).join('');
+
+  const tbody2 = document.getElementById('true-standings-tbody');
+  tbody2.innerHTML = byPF.map((p,i) => {
+    const recordRank = byRecord.findIndex(m => m.name === p.name) + 1;
+    const diff       = recordRank - (i+1);
+    const diffStr    = diff > 0 ? `<span style="color:var(--yellow)">+${diff}</span>` :
+                       diff < 0 ? `<span style="color:var(--red)">${diff}</span>` :
+                       '<span style="color:var(--text3)">0</span>';
+    return `<tr>
+      <td class="mono" style="color:var(--green)">${i+1}</td>
+      <td style="font-weight:600">${p.name}</td>
+      <td class="mono" style="color:var(--green)">${p.pf?.toFixed(1) || '—'}</td>
+      <td class="mono">${p.record}</td>
+      <td class="mono">${diffStr}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  WAIVERS RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderWaivers() {
+  const waivers  = lsGet(LS.WAIVER_DATA, {});
+  const profiles = getProfiles();
+  const el       = document.getElementById('waivers-grid');
+  if (!profiles.length) { el.innerHTML = '<div class="alert alert-info">Load data first.</div>'; return; }
+
+  el.innerHTML = profiles.map(p => {
+    const w = waivers[p.name] || {};
+    const addsByPos = w.addsByPos || {};
+    const maxAdds   = Math.max(...Object.values(addsByPos), 1);
+
+    return `
+      <div class="panel">
+        <div class="panel-header" style="justify-content:space-between">
+          <span>${p.name}</span>
+          <span class="badge badge-blue">${w.addPattern || 'No Data'}</span>
+        </div>
+        <div class="panel-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+            <div><div class="stat-label">TOTAL ADDS</div><div style="font-family:var(--font-mono);font-size:18px;color:var(--green)">${w.totalAdds || 0}</div></div>
+            <div><div class="stat-label">TOTAL DROPS</div><div style="font-family:var(--font-mono);font-size:18px;color:var(--red)">${w.totalDrops || 0}</div></div>
+            <div><div class="stat-label">TOP ADD POS</div><div style="font-family:var(--font-mono);font-size:18px;color:var(--accent)">${w.topAddPos || '—'}</div></div>
+          </div>
+          <div class="stat-label" style="margin-bottom:8px">ADDS BY POSITION</div>
+          ${['QB','RB','WR','TE','K','DEF'].map(pos => {
+            const count = addsByPos[pos] || 0;
+            const pct   = Math.round(count/maxAdds*100);
+            return `
+              <div style="display:grid;grid-template-columns:36px 1fr 28px;gap:6px;align-items:center;margin-bottom:5px">
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">${pos}</span>
+                <div class="progress-bar" style="height:5px"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text2);text-align:right">${count}</span>
+              </div>`;
+          }).join('')}
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)">
+            ${w.totalAdds >= 10 ? '⚡ Heavy waiver user — reactive, plugging holes' :
+              w.totalAdds >= 5  ? '📊 Active on waivers — monitors the wire' :
+              w.totalAdds >= 1  ? '🔍 Conservative — selective adds only' :
+              '💤 Inactive on waivers — set-it-and-forget-it'}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  PICK INVENTORY RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderPickInventory() {
+  const pickInv  = lsGet(LS.PICK_INVENTORY, {});
+  const profiles = getProfiles();
+  const settings = lsGet(LS.LEAGUE_SETTINGS, {});
+  const season   = settings.season || '2025';
+  const nextSzn  = String(parseInt(season)+1);
+  const tbody    = document.getElementById('picks-tbody');
+
+  if (!profiles.length) { tbody.innerHTML = '<tr><td colspan="9" class="alert alert-info">Load data first.</td></tr>'; return; }
+
+  tbody.innerHTML = profiles.map(p => {
+    const inv    = pickInv[p.name] || { total:0, bySeason:{} };
+    const get    = key => inv.bySeason[key] || 0;
+    const s1r1   = get(`${season}_R1`);
+    const s1r2   = get(`${season}_R2`);
+    const s1r3p  = (get(`${season}_R3`) || 0) + (get(`${season}_R4`) || 0) + (get(`${season}_R5`) || 0);
+    const s2r1   = get(`${nextSzn}_R1`);
+    const s2r2   = get(`${nextSzn}_R2`);
+    const s2r3p  = (get(`${nextSzn}_R3`) || 0) + (get(`${nextSzn}_R4`) || 0) + (get(`${nextSzn}_R5`) || 0);
+    const total  = inv.total || 0;
+
+    const status = total >= 10 ? '<span class="badge badge-green">PICK RICH</span>' :
+                   total >= 6  ? '<span class="badge badge-blue">AVERAGE</span>' :
+                   '<span class="badge badge-red">PICK POOR</span>';
+
+    return `<tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td style="font-family:var(--font-mono);color:var(--accent);font-weight:700">${total}</td>
+      <td style="font-family:var(--font-mono);color:${s1r1>0?'var(--green)':'var(--text3)'}">${s1r1||'—'}</td>
+      <td class="mono">${s1r2||'—'}</td>
+      <td class="mono" style="color:var(--text3)">${s1r3p||'—'}</td>
+      <td style="font-family:var(--font-mono);color:${s2r1>0?'var(--yellow)':'var(--text3)'}">${s2r1||'—'}</td>
+      <td class="mono">${s2r2||'—'}</td>
+      <td class="mono" style="color:var(--text3)">${s2r3p||'—'}</td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  CROSS-LEAGUE SCAN ENGINE
+// ═══════════════════════════════════════════════════════════════════════
+async function startCrossLeagueScan() {
+  const managers = lsGet(LS.MANAGERS, []);
+  if (!managers.length) {
+    alert('Load league data first (run Refresh).');
+    return;
+  }
+
+  const queue = managers.map(m => m.userId).filter(Boolean);
+  lsSet(LS.SCAN_QUEUE,  queue);
+  lsSet(LS.SCAN_DONE,   0);
+  lsSet(LS.SCAN_TOTAL,  queue.length);
+  lsSet(LS.SCAN_INPROG, true);
+
+  await processNextManager();
+}
+
+async function continueCrossLeagueScan() {
+  if (!lsGet(LS.SCAN_INPROG, false)) {
+    alert('No scan in progress. Use Start Scan to begin.');
+    return;
+  }
+  const queue = lsGet(LS.SCAN_QUEUE, []);
+  if (!queue.length) {
+    await finalizeScan();
+    return;
+  }
+  await processNextManager();
+}
+
+async function processNextManager() {
+  const queue   = lsGet(LS.SCAN_QUEUE, []);
+  if (!queue.length) { await finalizeScan(); return; }
+
+  const userId   = queue[0];
+  const managers = lsGet(LS.MANAGERS, []);
+  const mgr      = managers.find(m => m.userId === userId);
+  const mgrName  = mgr?.name || userId;
+  const done     = lsGet(LS.SCAN_DONE, 0);
+  const total    = lsGet(LS.SCAN_TOTAL, 1);
+
+  updateScanStatus();
+  document.getElementById('cl-status-text').textContent = `SCANNING: ${mgrName}`;
+
+  showLoading(`SCANNING ${mgrName} (${done+1}/${total})...`);
+
+  const players     = await sleeperGet('/players/nfl');
+  const fcMap       = lsGet(LS.FC_VALUES, {});
+  const sinceTS     = lsGet(LS.CL_LAST_TS, 0);
+  const newRows     = [];
+  let   newestTS    = sinceTS;
+
+  // Get all leagues for this manager across all seasons
+  let currentLeagues = [];
+  for (const season of SEASONS) {
+    const leagues = await sleeperGet(`/user/${userId}/leagues/nfl/${season}`);
+    if (leagues && Array.isArray(leagues)) {
+      leagues.forEach(lg => { if (lg.league_id) currentLeagues.push(lg.league_id); });
+    }
+    await sleep(100);
+  }
+  // Deduplicate
+  currentLeagues = [...new Set(currentLeagues)];
+
+  // Compare to known leagues
+  const knownKey    = LS.KNOWN_LG_PFX + userId;
+  const known       = lsGet(knownKey, []);
+  const newLeagues  = currentLeagues.filter(id => !known.includes(id));
+
+  // Full scan new leagues
+  for (const lid of newLeagues) {
+    const rows = await scanLeagueFull(lid, userId, mgrName, players, fcMap);
+    rows.forEach(r => {
+      if (r._ts && r._ts > newestTS) newestTS = r._ts;
+      newRows.push(r.row);
+    });
+    await sleep(150);
+  }
+
+  // Update known leagues
+  lsSet(knownKey, [...known, ...newLeagues]);
+
+  // Incremental scan known leagues
+  for (const lid of known) {
+    const rows = await scanLeagueIncremental(lid, userId, mgrName, players, fcMap, sinceTS);
+    rows.forEach(r => {
+      if (r._ts && r._ts > newestTS) newestTS = r._ts;
+      newRows.push(r.row);
+    });
+    await sleep(100);
+  }
+
+  // Append new rows
+  if (newRows.length > 0) {
+    const existing = lsGet(LS.CL_ROWS, []);
+    lsSet(LS.CL_ROWS, [...existing, ...newRows]);
+  }
+
+  if (newestTS > sinceTS) lsSet(LS.CL_LAST_TS, newestTS);
+
+  // Advance queue
+  const newQueue = queue.slice(1);
+  lsSet(LS.SCAN_QUEUE, newQueue);
+  lsSet(LS.SCAN_DONE,  done + 1);
+
+  hideLoading();
+  updateScanStatus();
+
+  if (newQueue.length === 0) {
+    await finalizeScan();
+  } else {
+    const remaining = newQueue.length;
+    const nextMgr   = managers.find(m => m.userId === newQueue[0])?.name || '...';
+    alert(`✅ ${mgrName} complete — ${newRows.length} new trades found.\n\n${remaining} manager(s) remaining.\n\nClick OK, then press "▶ CONTINUE" for next manager: ${nextMgr}`);
+  }
+}
+
+async function scanLeagueFull(lid, userId, mgrName, players, fcMap) {
+  const leagueInfo = await sleeperGet(`/league/${lid}`);
+  if (!leagueInfo) return [];
+  const rosters = await sleeperGet(`/league/${lid}/rosters`);
+  if (!rosters) return [];
+  const myRoster = rosters.find(r => r.owner_id === userId);
+  if (!myRoster) return [];
+
+  const season     = leagueInfo.season || '?';
+  const leagueName = leagueInfo.name   || lid;
+  const pickMap    = await getDraftPickMap(lid);
+  const results    = [];
+
+  for (let week = 1; week <= 18; week++) {
+    const txns = await sleeperGet(`/league/${lid}/transactions/${week}`);
+    if (!txns) continue;
+    txns.forEach(t => {
+      if (t.type !== 'trade' || t.status !== 'complete') return;
+      if (!t.roster_ids?.includes(myRoster.roster_id)) return;
+      const parsed = parseTrade(t, myRoster.roster_id, players, fcMap, mgrName, leagueName, season, week, pickMap);
+      results.push({ row: parsed, _ts: t.created || 0 });
+    });
+  }
+  return results;
+}
+
+async function scanLeagueIncremental(lid, userId, mgrName, players, fcMap, sinceTS) {
+  const leagueInfo = await sleeperGet(`/league/${lid}`);
+  if (!leagueInfo) return [];
+  const rosters = await sleeperGet(`/league/${lid}/rosters`);
+  if (!rosters) return [];
+  const myRoster = rosters.find(r => r.owner_id === userId);
+  if (!myRoster) return [];
+
+  const season     = leagueInfo.season || '?';
+  const leagueName = leagueInfo.name   || lid;
+  const pickMap    = await getDraftPickMap(lid);
+  const results    = [];
+
+  for (let week = 1; week <= 18; week++) {
+    const txns = await sleeperGet(`/league/${lid}/transactions/${week}`);
+    if (!txns) continue;
+    txns.forEach(t => {
+      if (t.type !== 'trade' || t.status !== 'complete') return;
+      if (!t.roster_ids?.includes(myRoster.roster_id)) return;
+      if (t.created && t.created <= sinceTS) return;
+      const parsed = parseTrade(t, myRoster.roster_id, players, fcMap, mgrName, leagueName, season, week, pickMap);
+      results.push({ row: parsed, _ts: t.created || 0 });
+    });
+  }
+  return results;
+}
+
+async function getDraftPickMap(lid) {
+  const cacheKey = LS.DRAFT_CACHE_PFX + lid;
+  const cached   = lsGet(cacheKey, null);
+  if (cached) return cached;
+
+  const drafts = await sleeperGet(`/league/${lid}/drafts`);
+  if (!drafts?.length) { lsSet(cacheKey, {}); return {}; }
+
+  const pickMap = {};
+  for (const draft of drafts) {
+    if (draft.status !== 'complete') continue;
+    const picks = await sleeperGet(`/draft/${draft.draft_id}/picks`);
+    if (!picks?.length) continue;
+    const teams = draft.settings?.teams || 12;
+    picks.forEach(pick => {
+      const slot  = pick.draft_slot || 1;
+      const third = Math.ceil(teams / 3);
+      const tier  = slot <= third ? 'Early' : slot <= third*2 ? 'Mid' : 'Late';
+      const key   = `${pick.roster_id}_${pick.round}_${draft.season}`;
+      pickMap[key] = {
+        slot,
+        tier,
+        label: `${pick.round}.${slot < 10 ? '0'+slot : slot}`,
+      };
+    });
+    await sleep(100);
+  }
+
+  lsSet(cacheKey, pickMap);
+  return pickMap;
+}
+
+function resolvePickLabel(pick, pickMap) {
+  const key  = `${pick.roster_id}_${pick.round}_${pick.season}`;
+  const info = pickMap[key];
+  if (info) return `'${pick.season} ${info.label} (${info.tier})`;
+  return `'${pick.season} Rd${pick.round} (TBD)`;
+}
+
+function estimatePickValue(pick, pickMap) {
+  const key  = `${pick.roster_id}_${pick.round}_${pick.season}`;
+  const info = pickMap[key];
+  const base = PICK_VALUES[pick.round] || 800;
+  if (info) return Math.round(base * (PICK_TIER_MULT[info.tier] || 1));
+  return base;
+}
+
+function parseTrade(t, myRosterId, players, fcMap, mgrName, leagueName, season, week, pickMap) {
+  const adds  = t.adds  || {};
+  const picks = t.draft_picks || [];
+  pickMap     = pickMap || {};
+
+  const received = [], given = [];
+  Object.keys(adds).forEach(pid => {
+    const p   = players?.[pid];
+    if (!p) return;
+    const fc  = fcMap[pid];
+    const val = fc?.value || 0;
+    const obj = { name: p.full_name || pid, pos: p.position || '?', age: p.age || 0, value: val };
+    if (adds[pid] === myRosterId) received.push(obj);
+    else given.push(obj);
+  });
+
+  const picksRcvd = picks.filter(pk => pk.owner_id === myRosterId);
+  const picksGave = picks.filter(pk => pk.owner_id !== myRosterId);
+
+  let valRcvd = received.reduce((s,p) => s+p.value, 0);
+  let valGave = given.reduce((s,p) => s+p.value, 0);
+  picksRcvd.forEach(pk => { valRcvd += estimatePickValue(pk, pickMap); });
+  picksGave.forEach(pk => { valGave += estimatePickValue(pk, pickMap); });
+
+  const date = t.created ? new Date(t.created).toLocaleDateString() : '';
+
+  // Pick slot labels
+  const pickRcvdLabels = picksRcvd.map(pk => resolvePickLabel(pk, pickMap));
+  const pickGaveLabels = picksGave.map(pk => resolvePickLabel(pk, pickMap));
+
+  // Count pick tiers
+  let earlyPicks = 0, midPicks = 0, latePicks = 0;
+  picksRcvd.forEach(pk => {
+    const key  = `${pk.roster_id}_${pk.round}_${pk.season}`;
+    const info = pickMap[key];
+    if (info?.tier === 'Early') earlyPicks++;
+    else if (info?.tier === 'Mid') midPicks++;
+    else if (info?.tier === 'Late') latePicks++;
+    else midPicks++; // unknown = mid
+  });
+
+  // Trade type
+  let tradeType = 'Mixed';
+  if (picksRcvd.length && !received.length) tradeType = 'Picks Only';
+  else if (received.some(p => p.age && p.age <= 24)) tradeType = 'Buying Youth';
+  else if (given.some(p => p.age && p.age >= 30))    tradeType = 'Selling Vet';
+  else if (picksRcvd.length)                         tradeType = 'Getting Picks';
+  else if (picksGave.length)                         tradeType = 'Selling Picks';
+
+  const slotParts = [];
+  if (earlyPicks) slotParts.push(`${earlyPicks} Early`);
+  if (midPicks)   slotParts.push(`${midPicks} Mid`);
+  if (latePicks)  slotParts.push(`${latePicks} Late`);
+
+  const rcvdStr = [
+    ...received.map(p => p.name),
+    ...pickRcvdLabels,
+  ].join(', ');
+  const gaveStr = [
+    ...given.map(p => p.name),
+    ...pickGaveLabels,
+  ].join(', ');
+
+  // Return exactly CL_ROW_COLS = 13 columns
+  return [
+    mgrName, leagueName, String(season), week, date,
+    rcvdStr, gaveStr,
+    picksRcvd.length,
+    Math.round(valRcvd),
+    Math.round(valGave),
+    Math.round(valRcvd - valGave),
+    tradeType,
+    slotParts.join(', ') || '—',
+  ];
+}
+
+async function finalizeScan() {
+  lsSet(LS.SCAN_INPROG, false);
+  computeAllScores();
+  updateScanStatus();
+  renderCrossLeague();
+  if (document.getElementById('tab-dashboard').classList.contains('active')) {
+    renderDashboard();
+  }
+  alert('🎉 Cross-league scan complete! All managers processed.\n\nManager profiles and analytics have been updated.');
+}
+
+async function recalcSummaries() {
+  showLoading('RECALCULATING...');
+  computeAllScores();
+  hideLoading();
+  alert('Summaries recalculated.');
+}
+
+function clearCrossLeagueData() {
+  if (!confirm('Clear all cross-league history and scan state? This cannot be undone.')) return;
+  lsDel(LS.CL_ROWS);
+  lsDel(LS.CL_LAST_TS);
+  lsDel(LS.SCAN_QUEUE);
+  lsDel(LS.SCAN_DONE);
+  lsDel(LS.SCAN_TOTAL);
+  lsDel(LS.SCAN_INPROG);
+  lsKeys(LS.KNOWN_LG_PFX).forEach(k => lsDel(k));
+  lsKeys(LS.DRAFT_CACHE_PFX).forEach(k => lsDel(k));
+  updateScanStatus();
+  renderCrossLeague();
+  alert('Cross-league data cleared. Run Start Scan to rebuild.');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  CROSS-LEAGUE RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderCrossLeague() {
+  const rows   = lsGet(LS.CL_ROWS, []);
+  const search = document.getElementById('cl-search')?.value.toLowerCase() || '';
+  const filtered = search
+    ? rows.filter(r => r[0]?.toString().toLowerCase().includes(search))
+    : rows;
+
+  document.getElementById('cl-row-count').textContent = rows.length;
+  updateScanStatus();
+
+  const tbody = document.getElementById('cl-tbody');
+  tbody.innerHTML = filtered.slice(-200).reverse().map(row => {
+    const diff  = row[10] || 0;
+    const dColor= diff > 0 ? 'var(--green)' : diff < 0 ? 'var(--red)' : 'var(--text3)';
+    const type  = row[11] || '—';
+    const typeBadge = type === 'Buying Youth'  ? 'badge-green' :
+                      type === 'Selling Vet'   ? 'badge-orange' :
+                      type === 'Getting Picks' ? 'badge-purple' :
+                      type === 'Selling Picks' ? 'badge-yellow' :
+                      type === 'Picks Only'    ? 'badge-purple' : 'badge-grey';
+    return `<tr>
+      <td style="font-weight:600">${row[0]||'—'}</td>
+      <td style="color:var(--text2);font-size:11px">${row[1]||'—'}</td>
+      <td class="mono">${row[2]||'—'}</td>
+      <td class="mono">${row[3]||'—'}</td>
+      <td class="mono" style="color:var(--text3)">${row[4]||'—'}</td>
+      <td style="font-size:11px;max-width:200px">${row[5]||'—'}</td>
+      <td style="font-size:11px;max-width:200px;color:var(--text2)">${row[6]||'—'}</td>
+      <td class="mono">${row[7]||0}</td>
+      <td class="mono" style="color:var(--green)">${fmtNum(row[8])}</td>
+      <td class="mono" style="color:var(--red)">${fmtNum(row[9])}</td>
+      <td class="mono" style="color:${dColor}">${diff>0?'+':''}${fmtNum(diff)}</td>
+      <td><span class="badge ${typeBadge}">${type}</span></td>
+      <td style="font-size:10px;color:var(--text2)">${row[12]||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  TRADE LOG RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderTradeLog() {
+  const trades = lsGet(LS.TRADE_LOG, []);
+  const tbody  = document.getElementById('trade-log-tbody');
+  tbody.innerHTML = [...trades].reverse().map(t => `<tr>
+    <td class="mono" style="color:var(--text3)">${t.idx}</td>
+    <td class="mono" style="color:var(--text3)">${t.date}</td>
+    <td style="font-weight:600">${t.mgr1}</td>
+    <td style="font-weight:600">${t.mgr2}</td>
+    <td style="font-size:11px">${t.got1}</td>
+    <td style="font-size:11px;color:var(--text2)">${t.got2}</td>
+    <td class="mono">${t.week}</td>
+  </tr>`).join('') || '<tr><td colspan="7" style="color:var(--text3);text-align:center;padding:20px">No trades found</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  TRADE BUILDER
+// ═══════════════════════════════════════════════════════════════════════
+function initTradeBuilder() {
+  const managers = lsGet(LS.MANAGERS, []);
+
+  // Populate manager dropdowns
+  const giveSelect = document.getElementById('tb-give-manager');
+  const recvSelect = document.getElementById('tb-recv-manager');
+  const optHtml    = '<option value="">— SELECT MANAGER —</option>' +
+    managers.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+  giveSelect.innerHTML = optHtml;
+  recvSelect.innerHTML = optHtml;
+
+  // Build asset rows
+  buildAssetRows('tb-give-assets', 'give');
+  buildAssetRows('tb-recv-assets', 'recv');
+  updateTradeAnalysis();
+}
+
+function buildAssetRows(containerId, side) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const row = document.createElement('div');
+    row.className = 'asset-row';
+    row.style.cssText = 'display:grid;grid-template-columns:70px 1fr 80px;gap:8px;margin-bottom:8px';
+    row.innerHTML = `
+      <select class="asset-type-select" onchange="onAssetTypeChange('${side}',${i})">
+        <option value="player">PLAYER</option>
+        <option value="pick">PICK</option>
+      </select>
+      <div id="${side}-name-${i}" style="position:relative">
+        <select class="asset-input" id="${side}-sel-${i}" onchange="updateTradeAnalysis()" style="width:100%">
+          <option value="">— select —</option>
+        </select>
+      </div>
+      <div class="asset-value-display" id="${side}-val-${i}">—</div>`;
+    container.appendChild(row);
+  }
+}
+
+function onGiveManagerChange() {
+  const mgr = document.getElementById('tb-give-manager').value;
+  populatePlayerDropdowns('give', mgr);
+  updateTradeAnalysis();
+}
+function onRecvManagerChange() {
+  const mgr = document.getElementById('tb-recv-manager').value;
+  populatePlayerDropdowns('recv', mgr);
+  updateTradeAnalysis();
+  updateTargetProfile(mgr);
+}
+
+function populatePlayerDropdowns(side, mgrName) {
+  const players = lsGet(LS.PLAYERS, []);
+  const mgrPlayers = mgrName
+    ? players.filter(p => p.owner === mgrName).sort((a,b) => (b.fcValue||0) - (a.fcValue||0))
+    : [];
+
+  for (let i = 0; i < 6; i++) {
+    const typeEl = document.querySelector(`#${side}-name-${i} select, #${side}-name-${i} input`) ||
+                   document.getElementById(`${side}-sel-${i}`);
+    if (!typeEl) continue;
+    const typeRow = typeEl.closest('.asset-row');
+    const typeSelect = typeRow?.querySelector('.asset-type-select');
+    if (typeSelect?.value === 'pick') continue;
+
+    const sel = document.getElementById(`${side}-sel-${i}`);
+    if (!sel) continue;
+    sel.innerHTML = '<option value="">— select —</option>' +
+      mgrPlayers.map(p =>
+        `<option value="${p.id}" data-val="${p.fcValue||0}">${p.name} (${p.position})</option>`
+      ).join('');
+  }
+  updateTradeAnalysis();
+}
+
+function onAssetTypeChange(side, idx) {
+  const container = document.getElementById(`${side}-name-${idx}`);
+  const typeSelect= container.closest('.asset-row')?.querySelector('.asset-type-select');
+  const type      = typeSelect?.value || 'player';
+
+  container.innerHTML = type === 'pick'
+    ? `<input class="asset-input" id="${side}-sel-${idx}" placeholder="e.g. 2025 Rd1" oninput="updateTradeAnalysis()" style="width:100%">`
+    : `<select class="asset-input" id="${side}-sel-${idx}" onchange="updateTradeAnalysis()" style="width:100%"><option value="">— select —</option></select>`;
+
+  if (type === 'player') {
+    const mgr = document.getElementById(`tb-${side}-manager`)?.value || '';
+    populatePlayerDropdowns(side, mgr);
+  }
+  updateTradeAnalysis();
+}
+
+function getAssetValue(side, idx) {
+  const container  = document.getElementById(`${side}-name-${idx}`);
+  const typeRow    = container?.closest('.asset-row');
+  const typeSelect = typeRow?.querySelector('.asset-type-select');
+  const type       = typeSelect?.value || 'player';
+  const inputEl    = document.getElementById(`${side}-sel-${idx}`);
+  if (!inputEl) return 0;
+
+  if (type === 'pick') {
+    const txt = inputEl.value.trim().toUpperCase();
+    const rdM = txt.match(/RD(\d)/i) || txt.match(/R(\d)/i);
+    const rd  = rdM ? parseInt(rdM[1]) : 0;
+    if (!rd) return 0;
+    const earlyM = txt.match(/EARLY/i);
+    const lateM  = txt.match(/LATE/i);
+    const base   = PICK_VALUES[rd] || 800;
+    return earlyM ? Math.round(base * 1.25) : lateM ? Math.round(base * 0.75) : base;
+  } else {
+    const opt = inputEl.options?.[inputEl.selectedIndex];
+    const val = opt?.getAttribute('data-val');
+    if (val) return parseInt(val) || 0;
+    // Fallback to player list
+    const players = lsGet(LS.PLAYERS, []);
+    const pid     = inputEl.value;
+    const p       = players.find(pl => pl.id === pid);
+    return p?.fcValue || 0;
+  }
+}
+
+function getAssetName(side, idx) {
+  const container  = document.getElementById(`${side}-name-${idx}`);
+  const typeRow    = container?.closest('.asset-row');
+  const typeSelect = typeRow?.querySelector('.asset-type-select');
+  const type       = typeSelect?.value || 'player';
+  const inputEl    = document.getElementById(`${side}-sel-${idx}`);
+  if (!inputEl) return '';
+  if (type === 'pick') return inputEl.value.trim();
+  const opt = inputEl.options?.[inputEl.selectedIndex];
+  return opt?.text || '';
+}
+
+function updateTradeAnalysis() {
+  let giveTotal = 0, recvTotal = 0;
+
+  for (let i = 0; i < 6; i++) {
+    const gv = getAssetValue('give', i);
+    const rv = getAssetValue('recv', i);
+    giveTotal += gv;
+    recvTotal += rv;
+
+    const gvEl = document.getElementById(`give-val-${i}`);
+    const rvEl = document.getElementById(`recv-val-${i}`);
+    if (gvEl) gvEl.textContent = gv > 0 ? fmtNum(gv) : '—';
+    if (rvEl) rvEl.textContent = rv > 0 ? fmtNum(rv) : '—';
+  }
+
+  document.getElementById('tb-give-total').textContent = fmtNum(giveTotal);
+  document.getElementById('tb-recv-total').textContent = fmtNum(recvTotal);
+
+  const diff    = recvTotal - giveTotal;
+  const pct     = giveTotal > 0 ? recvTotal / giveTotal * 100 : 0;
+  const diffEl  = document.getElementById('tb-diff');
+  const pctEl   = document.getElementById('tb-pct');
+  const rateEl  = document.getElementById('tb-rating');
+
+  if (diffEl) {
+    diffEl.textContent = giveTotal > 0 ? (diff >= 0 ? '+' : '') + fmtNum(diff) : '—';
+    diffEl.style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
+  }
+  if (pctEl)  pctEl.textContent  = giveTotal > 0 ? pct.toFixed(1) + '%' : '—';
+  if (rateEl) {
+    if (giveTotal === 0) { rateEl.textContent = 'ADD ASSETS'; rateEl.style.color = 'var(--text3)'; }
+    else if (pct >= 105) { rateEl.textContent = '🟢 YOU WIN';        rateEl.style.color = 'var(--green)'; }
+    else if (pct >= 95)  { rateEl.textContent = '🟡 FAIR TRADE';     rateEl.style.color = 'var(--yellow)'; }
+    else if (pct >= 85)  { rateEl.textContent = '🟠 SLIGHT LOSS';    rateEl.style.color = 'var(--orange)'; }
+    else                 { rateEl.textContent = '🔴 BAD DEAL';       rateEl.style.color = 'var(--red)'; }
+  }
+
+  // Likelihood — from THEIR perspective (inverse ratio)
+  // If you receive more (pct > 100), they give more value → less likely to accept
+  const theirRatio  = giveTotal > 0 && recvTotal > 0 ? giveTotal / recvTotal * 100 : 0;
+  const likelihoodPct = Math.min(95, Math.max(5, Math.round(
+    theirRatio > 105 ? 80 + (theirRatio - 105) * 2 :
+    theirRatio > 95  ? 50 + (theirRatio - 95)  * 3 :
+    theirRatio > 85  ? 20 + (theirRatio - 85)  * 3 :
+    5
+  )));
+
+  const barEl   = document.getElementById('tb-likelihood-bar');
+  const lblEl   = document.getElementById('tb-likelihood-label');
+  const pctLbl  = document.getElementById('tb-likelihood-pct');
+
+  if (barEl) {
+    barEl.style.width      = (giveTotal > 0 ? likelihoodPct : 0) + '%';
+    barEl.style.background = likelihoodPct >= 70 ? 'var(--green)' :
+                             likelihoodPct >= 40 ? 'var(--orange)' : 'var(--red)';
+  }
+  if (pctLbl) pctLbl.textContent = giveTotal > 0 ? likelihoodPct + '%' : '—';
+  if (lblEl) {
+    if (giveTotal === 0)       { lblEl.textContent = '—'; lblEl.style.color = 'var(--text3)'; }
+    else if (likelihoodPct >= 70) { lblEl.textContent = '🟢 HIGH — Good deal for them';          lblEl.style.color = 'var(--green)'; }
+    else if (likelihoodPct >= 40) { lblEl.textContent = '🟡 MEDIUM — Roughly fair to them';     lblEl.style.color = 'var(--yellow)'; }
+    else if (likelihoodPct >= 20) { lblEl.textContent = '🟠 LOW — You\'re asking a lot';         lblEl.style.color = 'var(--orange)'; }
+    else                          { lblEl.textContent = '🔴 VERY LOW — They won\'t bite';        lblEl.style.color = 'var(--red)'; }
+  }
+}
+
+function updateTargetProfile(mgrName) {
+  const profiles  = getProfiles();
+  const profile   = profiles.find(p => p.name === mgrName);
+  const container = document.getElementById('tb-target-profile');
+  if (!container) return;
+  if (!profile) { container.style.display = 'none'; return; }
+
+  container.style.display = 'block';
+  const grid = document.getElementById('tb-profile-grid');
+  grid.innerHTML = [
+    ['ARCHETYPE',      archBadge(profile.archetype)],
+    ['WIN-NOW',        `${profile.winNowScore}/10`],
+    ['DYNASTY',        `${profile.dynastyScore}/10`],
+    ['PICK TRADER',    `${profile.pickTrader}/10`],
+    ['PICK PREF',      profile.pickPref],
+    ['POS BIAS',       profile.topPos],
+    ['NEEDS',          profile.needs.join('/') || '—'],
+    ['SURPLUS',        profile.surplus.join('/') || '—'],
+    ['WIN-NOW IDX',    profile.winNowIdx],
+    ['URGENCY',        `${profile.urgencyScore}/10`],
+    ['CL TRADES',      profile.clTrades],
+    ['BUY/SELL',       profile.buySellRatio],
+  ].map(([lbl, val]) => `
+    <div style="background:var(--bg1);border:1px solid var(--border);padding:10px">
+      <div class="stat-label">${lbl}</div>
+      <div style="font-weight:700;font-size:13px">${val}</div>
+    </div>`).join('');
+
+  document.getElementById('tb-trade-angle').innerHTML = `
+    <div class="opp-manager" style="font-size:13px;margin-bottom:6px">COMBINED TRADE ANGLE</div>
+    <div style="color:var(--text2);font-size:12px;line-height:1.6">${profile.tradeAngle}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  ANALYTICS RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function renderAnalytics() {
+  const profiles = getProfiles();
+  if (!profiles.length) return;
+
+  const tbody = document.getElementById('analytics-tbody');
+  tbody.innerHTML = profiles.map(p => `<tr>
+    <td style="font-weight:600">${p.name}</td>
+    <td>${archBadge(p.archetype)}</td>
+    <td>${urgencyMeter(p.urgencyScore)}</td>
+    <td style="font-family:var(--font-mono);color:var(--red)">${p.winNowScore}/10</td>
+    <td style="font-family:var(--font-mono);color:var(--green)">${p.dynastyScore}/10</td>
+    <td style="font-family:var(--font-mono);color:var(--purple)">${p.pickTrader}/10</td>
+    <td>${p.pickPref}</td>
+    <td><span class="badge badge-blue">${p.topPos}</span></td>
+    <td class="mono">${p.buySellRatio}</td>
+    <td>${p.needs.map(n=>`<span class="badge badge-red">${n}</span>`).join(' ')||'—'}</td>
+    <td>${p.surplus.map(s=>`<span class="badge badge-green">${s}</span>`).join(' ')||'—'}</td>
+    <td class="mono">${p.clTrades}</td>
+  </tr>`).join('');
+
+  // Smart targets
+  const targets = document.getElementById('smart-targets-list');
+  const sorted  = [...profiles].sort((a,b) => b.urgencyScore - a.urgencyScore);
+  targets.innerHTML = sorted.map((p, i) => `
+    <div class="opp-card ${p.urgencyScore >= 8 ? 'urgent' : p.urgencyScore >= 5 ? 'medium' : 'good'}" style="margin-bottom:10px">
+      <div class="opp-rank">${i+1}</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <div class="opp-manager">${p.name}</div>
+        ${archBadge(p.archetype)}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+        <div><div class="stat-label">NEEDS</div><div style="font-size:12px">${p.needs.join('/')||'—'}</div></div>
+        <div><div class="stat-label">SURPLUS</div><div style="font-size:12px">${p.surplus.join('/')||'—'}</div></div>
+        <div><div class="stat-label">PICK PREF</div><div style="font-size:12px">${p.pickPref}</div></div>
+        <div><div class="stat-label">URGENCY</div>${urgencyMeter(p.urgencyScore)}</div>
+      </div>
+      <div style="background:var(--bg0);border:1px solid var(--border);padding:10px;font-size:12px;color:var(--text2)">
+        🎯 <strong style="color:var(--text1)">${p.tradeAngle}</strong>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  STARTUP
+// ═══════════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  const leagueId = lsGet(LS.LEAGUE_ID);
+
+  if (!leagueId) {
+    // Show setup screen
+    document.getElementById('setup-screen').style.display = 'flex';
+    return;
+  }
+
+  document.getElementById('setup-screen').style.display = 'none';
+
+  // Check if data is stale
+  const lastRefresh = lsGet(LS.LAST_REFRESH, 0);
+  const hoursAgo    = (Date.now() - lastRefresh) / 3600000;
+
+  if (hoursAgo >= STALE_HOURS || !lsGet(LS.MANAGERS, []).length) {
+    // Auto refresh if stale
+    await refreshAll();
+  } else {
+    // Load from cache instantly
+    computeAllScores();
+    renderDashboard();
+    updateHeaderStatus();
+    updateScanStatus();
+  }
+});
+</script>
+</body>
+</html>
